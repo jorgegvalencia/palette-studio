@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "palette-studio", "runtimeExecutable": "fnm", "runtimeArgs": ["exec", "--using=24.14.0", "pnpm", "dev"], "port": 5173 }
+  ]
+}
