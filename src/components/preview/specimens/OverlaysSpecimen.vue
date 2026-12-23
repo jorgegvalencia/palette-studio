@@ -19,6 +19,14 @@ import { Button } from '@/components/ui/button'
         <Button size="sm">Publicar</Button>
       </div>
     </div>
+    <div class="bg-popover text-popover-foreground ring-foreground/10 space-y-2 rounded-xl p-4 shadow-lg ring-1">
+      <p class="font-heading text-lg font-semibold">¿Eliminar el proyecto?</p>
+      <p class="text-muted-foreground text-sm">No se puede deshacer.</p>
+      <div class="flex justify-end gap-2">
+        <Button size="sm" variant="outline">Cancelar</Button>
+        <Button size="sm" variant="danger">Eliminar</Button>
+      </div>
+    </div>
     <div class="bg-popover text-popover-foreground border-border rounded-md border p-3 text-sm shadow-xl">Panel flotante</div>
   </div>
 </template>

@@ -11,6 +11,12 @@ export const SPECIMENS = [
       font-weight-medium spacing elevation-xs`),
   },
   {
+    id: 'actions',
+    title: 'Grupos y toggles',
+    variables: words(`background foreground border input muted secondary secondary-foreground ring
+      radius text-sm font-weight-medium spacing elevation-xs`),
+  },
+  {
     id: 'badges',
     title: 'Badges',
     variables: words(`primary primary-foreground secondary secondary-foreground border foreground destructive
@@ -21,6 +27,18 @@ export const SPECIMENS = [
     title: 'Formulario',
     variables: words(`input ring border background foreground muted muted-foreground primary primary-foreground
       destructive radius text-sm text-base font-weight-medium spacing elevation-xs`),
+  },
+  {
+    id: 'controls',
+    title: 'Más controles',
+    variables: words(`input ring border background foreground muted muted-foreground primary
+      primary-foreground secondary secondary-foreground radius text-sm text-base spacing elevation-xs`),
+  },
+  {
+    id: 'dates',
+    title: 'Calendario y fechas',
+    variables: words(`card background foreground primary primary-foreground accent accent-foreground muted
+      muted-foreground border input radius text-sm font-weight-medium spacing elevation-xs`),
   },
   {
     id: 'card',
@@ -34,10 +52,28 @@ export const SPECIMENS = [
     variables: words('background foreground muted muted-foreground accent accent-foreground card card-foreground border'),
   },
   {
+    id: 'navigation',
+    title: 'Navegación',
+    variables: words(`foreground muted muted-foreground border input background primary primary-foreground
+      radius text-sm text-xs font-weight-medium spacing elevation-xs`),
+  },
+  {
+    id: 'content',
+    title: 'Accordion y avatar',
+    variables: words(`border foreground muted muted-foreground primary primary-foreground background radius
+      text-sm font-weight-medium spacing`),
+  },
+  {
     id: 'alerts',
     title: 'Avisos',
     variables: words(`card card-foreground destructive muted-foreground border radius text-sm font-weight-medium
       spacing`),
+  },
+  {
+    id: 'feedback',
+    title: 'Progreso, carga y toast',
+    variables: words(`primary primary-foreground muted popover popover-foreground muted-foreground
+      border radius elevation-lg text-sm text-xs font-weight-medium spacing`),
   },
   {
     id: 'table',
@@ -47,10 +83,17 @@ export const SPECIMENS = [
       destructive-subtle-foreground text-sm font-weight-medium spacing radius elevation-sm`),
   },
   {
+    id: 'chat',
+    title: 'Chat y archivos',
+    variables: words(`card card-foreground muted muted-foreground primary primary-foreground secondary
+      secondary-foreground destructive border foreground radius text-sm text-xs font-weight-medium spacing`),
+  },
+  {
     id: 'overlays',
     title: 'Superposiciones',
     variables: words(`popover popover-foreground accent accent-foreground muted-foreground border foreground
-      background radius elevation-md elevation-lg elevation-xl text-sm text-lg font-weight-semibold heading-font`),
+      background radius elevation-md elevation-lg elevation-xl text-sm text-lg font-weight-semibold heading-font
+      destructive destructive-foreground primary primary-foreground`),
   },
   {
     id: 'states',

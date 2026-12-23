@@ -9,13 +9,20 @@ import { useWorkspace } from '@/composables/useWorkspace'
 import { elementsUsing } from '@/preview/probe'
 import { specimensFor, type SpecimenId } from '@/preview/specimens'
 import { affectedVariables, dependentVariables, directUsers } from '@/tokens/dependencies'
+import ActionsSpecimen from './specimens/ActionsSpecimen.vue'
 import AlertsSpecimen from './specimens/AlertsSpecimen.vue'
 import BadgesSpecimen from './specimens/BadgesSpecimen.vue'
 import ButtonsSpecimen from './specimens/ButtonsSpecimen.vue'
 import CardSpecimen from './specimens/CardSpecimen.vue'
+import ChatSpecimen from './specimens/ChatSpecimen.vue'
+import ContentSpecimen from './specimens/ContentSpecimen.vue'
+import ControlsSpecimen from './specimens/ControlsSpecimen.vue'
+import DatesSpecimen from './specimens/DatesSpecimen.vue'
 import ElevationSpecimen from './specimens/ElevationSpecimen.vue'
+import FeedbackSpecimen from './specimens/FeedbackSpecimen.vue'
 import FormSpecimen from './specimens/FormSpecimen.vue'
 import LayoutSpecimen from './specimens/LayoutSpecimen.vue'
+import NavigationSpecimen from './specimens/NavigationSpecimen.vue'
 import OverlaysSpecimen from './specimens/OverlaysSpecimen.vue'
 import StatesSpecimen from './specimens/StatesSpecimen.vue'
 import SurfacesSpecimen from './specimens/SurfacesSpecimen.vue'
@@ -25,7 +32,14 @@ import TypographySpecimen from './specimens/TypographySpecimen.vue'
 const COMPONENTS: Record<SpecimenId, Component> = {
   buttons: ButtonsSpecimen,
   badges: BadgesSpecimen,
+  actions: ActionsSpecimen,
   form: FormSpecimen,
+  controls: ControlsSpecimen,
+  dates: DatesSpecimen,
+  navigation: NavigationSpecimen,
+  content: ContentSpecimen,
+  feedback: FeedbackSpecimen,
+  chat: ChatSpecimen,
   card: CardSpecimen,
   surfaces: SurfacesSpecimen,
   alerts: AlertsSpecimen,
