@@ -11,22 +11,24 @@ const invoices = [
 </script>
 
 <template>
+  <div class="@container">
   <Table>
     <TableHeader>
       <TableRow>
         <TableHead>Factura</TableHead>
-        <TableHead>Cliente</TableHead>
+        <TableHead class="hidden @xs:table-cell">Cliente</TableHead>
         <TableHead>Estado</TableHead>
-        <TableHead class="text-right">Total</TableHead>
+        <TableHead class="hidden text-right @3xs:table-cell">Total</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
       <TableRow v-for="invoice in invoices" :key="invoice.id">
         <TableCell class="font-medium">{{ invoice.id }}</TableCell>
-        <TableCell>{{ invoice.client }}</TableCell>
+        <TableCell class="hidden @xs:table-cell">{{ invoice.client }}</TableCell>
         <TableCell><Badge :variant="invoice.variant">{{ invoice.status }}</Badge></TableCell>
-        <TableCell class="text-right">{{ invoice.total }}</TableCell>
+        <TableCell class="hidden text-right @3xs:table-cell">{{ invoice.total }}</TableCell>
       </TableRow>
     </TableBody>
   </Table>
+  </div>
 </template>

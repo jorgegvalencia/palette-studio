@@ -179,9 +179,29 @@
   --elevation-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
-/* Margen que centra el panel y el contenido (24rem + 64rem) en pantallas anchas. */
-:root {
-  --page-gutter: max(1rem, calc((100vw - 88rem) / 2));
+/* data-selected marca el token cuyo efecto se está viendo en la vista previa. */
+.token-row {
+  margin-inline: -0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.375rem;
+  cursor: pointer;
+}
+.token-row:hover {
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+.token-row:focus-visible {
+  border-color: var(--ring);
+}
+.token-row[data-selected] {
+  border-color: var(--ring);
+  background: var(--muted);
+}
+
+/* Elementos de la vista previa que usan el color seleccionado. */
+[data-affected] {
+  outline: 1.5px dashed color-mix(in oklab, var(--foreground) 75%, transparent);
+  outline-offset: 2px;
 }
 
 /* Barras de scroll y controles nativos acordes al tema. */

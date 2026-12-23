@@ -16,8 +16,9 @@ const active = ref('Inicio')
 </script>
 
 <template>
+  <div class="@container">
   <SidebarProvider class="h-72 min-h-0 overflow-hidden rounded-lg border">
-    <Sidebar collapsible="none" class="border-r">
+    <Sidebar collapsible="none" class="w-full @3xs:w-[min(var(--sidebar-width),55%)] @3xs:border-r">
       <SidebarHeader class="font-semibold">
         <div class="flex items-center gap-2 px-2 py-1">
           <span class="bg-sidebar-primary text-sidebar-primary-foreground flex size-6 items-center justify-center rounded-md text-xs">A</span>
@@ -40,9 +41,10 @@ const active = ref('Inicio')
         </SidebarGroup>
       </SidebarContent>
     </Sidebar>
-    <div class="bg-background flex-1 p-4">
+    <div class="bg-background hidden min-w-0 flex-1 p-3 wrap-break-word @3xs:block">
       <p class="font-medium">{{ active }}</p>
       <p class="text-muted-foreground text-sm">Contenido de la sección.</p>
     </div>
   </SidebarProvider>
+  </div>
 </template>

@@ -30,6 +30,17 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 - HEX y HSL, claro y oscuro, avisos de contraste y persistencia en `localStorage`.
 - Exportación (copiar o descargar) en HEX, HSL u OKLCH.
 
+## Organización de la pantalla
+
+- Tres secciones: **Primitivas**, **Semánticas y puente** y **Vista completa** (el catálogo entero).
+- En las dos primeras: categorías arriba, grupos a la izquierda, editor y elementos afectados lado a lado.
+- A qué afecta cada token se calcula siguiendo las referencias (`src/tokens/dependencies.ts`). Lo único
+  declarado a mano son las variables de cada ejemplo (`src/preview/specimens.ts`): al añadir un ejemplo
+  o usar una variable nueva en él, hay que anotarla ahí.
+- Con un token de color seleccionado se marcan además los elementos concretos que lo usan
+  (`src/preview/probe.ts`): se sustituyen sus variables un instante y se compara qué estilos cambian.
+  No ve los estados hover o foco ni los pseudoelementos.
+
 ## Exportación
 
 El CSS exportado sustituye la hoja principal de un proyecto creado con `shadcn-vue init`:
