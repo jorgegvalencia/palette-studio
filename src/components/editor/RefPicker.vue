@@ -25,10 +25,10 @@ function select(value: PrimitiveRef) {
       <Button
         variant="outline"
         size="xs"
-        class="font-mono"
+        class="w-24 font-mono"
         :aria-label="`Referencia de ${variable}: ${modelValue}`"
       >
-        {{ modelValue }}
+        <span class="truncate">{{ modelValue }}</span>
       </Button>
     </PopoverTrigger>
     <PopoverContent side="right" align="start" class="editor-chrome bg-popover max-h-(--reka-popover-content-available-height) w-auto gap-2 overflow-y-auto p-3">

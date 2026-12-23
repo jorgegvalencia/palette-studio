@@ -10,13 +10,16 @@ defineEmits<{ reset: [] }>()
 <template>
   <div class="flex min-h-8 items-center gap-2">
     <slot name="swatch" />
-    <div class="min-w-0 flex-1">
+    <!-- La marca y el botón de restaurar no ocupan sitio nuevo: así nada se mueve al modificar. -->
+    <div class="relative min-w-0 flex-1">
+      <span v-if="modified" class="bg-foreground absolute top-1/2 -left-1.5 size-1 -translate-y-1/2 rounded-full" title="Modificada">
+        <span class="sr-only">Modificada</span>
+      </span>
       <code class="block text-xs wrap-anywhere">{{ variable }}</code>
-      <span v-if="modified" class="text-muted-foreground block text-[0.7rem]">● modificada</span>
     </div>
     <slot />
     <Button
-      v-if="resettable ?? modified"
+      :class="{ invisible: !(resettable ?? modified) }"
       variant="ghost"
       size="icon-xs"
       :aria-label="`Restaurar ${variable}`"
