@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { exportCatalog } from '@/workspace/exportCatalog'
 import { buildExportCss, extractBlock } from './export'
 import { defaultScales, resolvePrimitives } from './primitives'
 import { defaultSemantic } from './semantic'
@@ -46,6 +47,41 @@ describe('buildExportCss', () => {
     other.system.semantic['font-body'] = 'serif'
     other.system.semantic['font-heading'] = 'system'
     expect(buildExportCss(other, 'hsl', sheets)).not.toContain('family=Inter')
+  })
+})
+
+describe('exportación parcial', () => {
+  const catalog = exportCatalog(Object.keys(defaultScales()), defaultSystem().primitives)
+  const all = catalog.flatMap((category) => category.groups.flatMap((group) => group.items.flatMap((item) => item.variables)))
+  const partial = (...selected: string[]) => buildExportCss(tokens(), 'hsl', sheets, selected)
+
+  it('con todo marcado sale lo mismo que sin selección', () => {
+    expect(buildExportCss(tokens(), 'hsl', sheets, all)).toBe(buildExportCss(tokens(), 'hsl', sheets))
+  })
+
+  it('una semántica arrastra sus primitivas de ambos temas y su puente', () => {
+    const css = partial('--brand-primary')
+    const { light, dark } = tokens().semantic
+    expect(css).toContain(`--p-${light.primary}: `)
+    expect(css).toContain(`--p-${dark.primary}: `)
+    expect(css).toContain('--primary: var(--brand-primary);')
+    expect(css).toContain('--color-primary: var(--primary);')
+    expect(css).not.toContain('--brand-secondary')
+    expect(css).not.toContain('--color-secondary')
+    expect(css).not.toContain('@layer base')
+    expect(css).not.toContain('family=Inter')
+  })
+
+  it('las primitivas solas no arrastran semánticas ni puente', () => {
+    const css = partial('--p-blue-600')
+    expect(css).toContain('--p-blue-600: ')
+    expect(css).not.toContain('--brand-')
+    expect(css).not.toContain('--primary')
+  })
+
+  it('el degradado necesita sus dos extremos', () => {
+    expect(partial('--brand-magic-gradient-from')).not.toContain('--magic-gradient:')
+    expect(partial('--brand-magic-gradient-from', '--brand-magic-gradient-to')).toContain('--magic-gradient:')
   })
 })
 

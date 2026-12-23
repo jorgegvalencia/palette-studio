@@ -14,7 +14,12 @@ export interface TokenSet {
 const block = (selector: string, lines: string[]) =>
   `${selector} {\n${lines.map((line) => `  ${line}`).join('\n')}\n}`
 
-export function buildCss({ primitives, semantic, system, bridge = BRIDGE }: TokenSet, format: ColorFormat = 'hsl'): string {
+/** Con `included`, solo se escriben esas variables; sin él, todas. */
+export function buildCss(
+  { primitives, semantic, system, bridge = BRIDGE }: TokenSet,
+  format: ColorFormat = 'hsl',
+  included?: ReadonlySet<string>,
+): string {
   const primitiveLines = Object.entries(primitives).map(
     ([ref, color]) => `--p-${ref}: ${formatColor(color, format)};`,
   )
@@ -27,11 +32,19 @@ export function buildCss({ primitives, semantic, system, bridge = BRIDGE }: Toke
     '--magic-gradient: linear-gradient(135deg, var(--brand-magic-gradient-from), var(--brand-magic-gradient-to));',
   ]
 
-  return [
-    block(':root', [...primitiveLines, ...systemPrimitives]),
-    block(':root', [...semanticLines('light'), ...systemSemantic]),
-    block('.dark', semanticLines('dark')),
+  const blocks: [string, string[]][] = [
+    [':root', [...primitiveLines, ...systemPrimitives]],
+    [':root', [...semanticLines('light'), ...systemSemantic]],
+    ['.dark', semanticLines('dark')],
     // El puente se declara en ambos para que resuelva las semánticas del tema activo.
-    block(':root,\n.dark', bridgeLines),
-  ].join('\n\n')
+    [':root,\n.dark', bridgeLines],
+  ]
+
+  return blocks
+    .map(([selector, lines]) => {
+      const kept = included ? lines.filter((line) => included.has(line.slice(0, line.indexOf(':')))) : lines
+      return kept.length ? block(selector, kept) : ''
+    })
+    .filter(Boolean)
+    .join('\n\n')
 }

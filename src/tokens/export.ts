@@ -1,7 +1,9 @@
 /** CSS completo para pegar como hoja principal de un proyecto shadcn-vue. */
+import { BRIDGE } from './bridge'
 import type { ColorFormat } from './color'
 import { buildCss, type TokenSet } from './css'
-import { FONT_STACKS } from './system'
+import { includedVariables } from './selection'
+import { FONT_STACKS, SYSTEM_BRIDGE } from './system'
 
 const INTER_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');"
 
@@ -17,14 +19,26 @@ export function extractBlock(css: string, header: string): string {
   throw new Error(`Bloque sin cerrar: ${header}`)
 }
 
-const BASE_LAYER = `@layer base {
-  * {
-    @apply border-border outline-ring/50;
+/** Con una exportación parcial no se puede `@apply` una utilidad cuyo color no existe. */
+function baseLayer(has: (variable: string) => boolean) {
+  const rule = (selector: string, utilities: [string, string][]) => {
+    const list = utilities.filter(([variable]) => has(variable)).map(([, utility]) => utility)
+    return list.length ? `  ${selector} {\n    @apply ${list.join(' ')};\n  }` : ''
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-}`
+  const rules = [
+    rule('*', [['--border', 'border-border'], ['--ring', 'outline-ring/50']]),
+    rule('body', [['--background', 'bg-background'], ['--foreground', 'text-foreground']]),
+  ].filter(Boolean)
+  return rules.length ? `@layer base {\n${rules.join('\n')}\n}` : ''
+}
+
+/** Quita del `@theme` lo que apunta a una variable que no se exporta. */
+function pruneTheme(theme: string, all: ReadonlySet<string>, has: (variable: string) => boolean) {
+  return theme
+    .split('\n')
+    .filter((line) => [...line.matchAll(/var\((--[\w-]+)/g)].every(([, name]) => !all.has(name!) || has(name!)))
+    .join('\n')
+}
 
 export interface AppStylesheets {
   /** `style.css`: de aquí sale el `@theme inline`. */
@@ -33,10 +47,25 @@ export interface AppStylesheets {
   variants: string
 }
 
-/** Parte de las hojas de la app para que lo exportado no se desvíe de lo que se ve. */
-export function buildExportCss(tokens: TokenSet, format: ColorFormat, sheets: AppStylesheets): string {
+/**
+ * Parte de las hojas de la app para que lo exportado no se desvíe de lo que se ve.
+ * `selected` son los tokens elegidos (`--p-*`, `--brand-*`); sin él se exporta todo.
+ */
+export function buildExportCss(
+  tokens: TokenSet,
+  format: ColorFormat,
+  sheets: AppStylesheets,
+  selected?: Iterable<string>,
+): string {
+  const included = selected ? includedVariables(tokens, selected) : undefined
+  const has = (variable: string) => !included || included.has(variable)
+  const bridgeVariables = new Set(
+    [...Object.keys(tokens.bridge ?? BRIDGE), ...Object.keys(SYSTEM_BRIDGE), 'magic-gradient'].map((name) => `--${name}`),
+  )
   const usesInter = (['font-body', 'font-heading'] as const).some(
-    (name) => FONT_STACKS[tokens.system.semantic[name] as keyof typeof FONT_STACKS] === FONT_STACKS.inter,
+    (name) =>
+      has(`--brand-${name}`) &&
+      FONT_STACKS[tokens.system.semantic[name] as keyof typeof FONT_STACKS] === FONT_STACKS.inter,
   )
   const imports = [
     ...(usesInter ? [INTER_IMPORT] : []),
@@ -48,10 +77,10 @@ export function buildExportCss(tokens: TokenSet, format: ColorFormat, sheets: Ap
     '/* Generado con Palette Studio. */',
     imports.join('\n'),
     '@custom-variant dark (&:is(.dark *));',
-    buildCss(tokens, format),
-    extractBlock(sheets.app, '@theme inline'),
+    buildCss(tokens, format, included),
+    pruneTheme(extractBlock(sheets.app, '@theme inline'), bridgeVariables, has),
     '.dark {\n  color-scheme: dark;\n}',
-    BASE_LAYER,
+    baseLayer(has),
     sheets.variants.trim(),
-  ].join('\n\n')}\n`
+  ].filter(Boolean).join('\n\n')}\n`
 }

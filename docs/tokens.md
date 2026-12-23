@@ -43,6 +43,11 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 
 ## Exportación
 
+Se puede exportar solo una parte, marcando tokens primitivos y semánticos por categoría. Lo necesario se
+añade solo (`src/tokens/selection.ts`): las primitivas de cada semántica marcada, en ambos temas, y las
+variables puente cuyos destinos estén incluidos. Lo no marcado se quita también de `@theme` y de la capa
+base, para que el CSS siga compilando; los componentes que lo usen no se verán igual.
+
 El CSS exportado sustituye la hoja principal de un proyecto creado con `shadcn-vue init`:
 
 - El `@theme inline` se lee de `src/style.css` y las variantes de `src/shadcn-variants.css`, en
