@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.95.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vueuse/core": "^15.1.0",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEventListener, useMutationObserver } from '@vueuse/core'
-import { computed, shallowRef, watch } from 'vue'
+import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 
 /** Índice de las secciones (`data-section`) del contenedor, marcando la que se está viendo. */
 const props = defineProps<{ container: HTMLElement | null }>()
@@ -12,6 +12,8 @@ const sections = shallowRef<HTMLElement[]>([])
 const scrolled = shallowRef(0)
 /** Sección elegida en el índice; manda hasta que el usuario vuelve a desplazarse. */
 const pinned = shallowRef<HTMLElement | null>(null)
+
+const nav = useTemplateRef<HTMLElement>('nav')
 
 const active = computed(() =>
   pinned.value && sections.value.includes(pinned.value) ? pinned.value : sections.value[scrolled.value],
@@ -42,6 +44,17 @@ function collect() {
   update()
 }
 
+// El índice puede ser más alto que la pantalla: se desplaza para no perder de vista la sección actual.
+watch(active, () => {
+  const list = nav.value
+  const current = list?.querySelector<HTMLElement>('[aria-current]')
+  if (!list || !current) return
+  const offset = current.getBoundingClientRect().top - list.getBoundingClientRect().top
+  if (offset < 0 || offset + current.offsetHeight > list.clientHeight) {
+    list.scrollTop += offset - list.clientHeight / 2
+  }
+}, { flush: 'post' })
+
 const container = computed(() => props.container)
 useMutationObserver(container, collect, { childList: true, subtree: true })
 // El contenido ya puede estar pintado cuando llega el contenedor: no habrá mutación que avise.
@@ -60,10 +73,16 @@ function goTo(section: HTMLElement) {
 </script>
 
 <template>
-  <nav v-if="sections.length > 1" data-section-nav aria-label="Secciones">
+  <nav v-if="sections.length > 1" ref="nav" data-section-nav aria-label="Secciones" class="max-h-[calc(100dvh-12rem)] overflow-y-auto">
     <p class="text-muted-foreground pb-2 text-xs font-semibold uppercase">En esta página</p>
     <ul class="border-l">
-      <li v-for="section in sections" :key="section.dataset.section">
+      <li v-for="(section, index) in sections" :key="section.dataset.section">
+        <p
+          v-if="section.dataset.group && section.dataset.group !== sections[index - 1]?.dataset.group"
+          class="text-foreground pt-3 pb-1 pl-3 text-xs font-semibold"
+        >
+          {{ section.dataset.group }}
+        </p>
         <button
           type="button"
           class="hover:text-foreground focus-visible:ring-ring/50 -ml-px block w-full cursor-pointer border-l-2 py-1 pl-3 text-left text-sm outline-none focus-visible:ring-3"
