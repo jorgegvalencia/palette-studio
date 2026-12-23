@@ -13,7 +13,7 @@ const content = useTemplateRef<HTMLElement>('content')
 </script>
 
 <template>
-  <main ref="content" class="@container min-h-0 min-w-0 flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable]">
+  <main ref="content" class="relative @container min-h-0 min-w-0 flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable]">
     <div class="mx-auto flex max-w-3xl justify-center gap-8 @3xl:max-w-[61rem]">
       <Tabs default-value="components" class="w-full max-w-3xl min-w-0 gap-6">
         <TabsList>

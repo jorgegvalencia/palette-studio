@@ -72,7 +72,7 @@ const setLayer = (value: unknown) => {
       </ToggleGroup>
     </div>
     <!-- La clave devuelve el scroll arriba al cambiar de grupo. -->
-    <div :key="`${section}:${category}:${group.id}:${layer}`" class="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable]">
+    <div :key="`${section}:${category}:${group.id}:${layer}`" class="relative min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable]">
       <ScaleEditor v-if="group.kind === 'scale'" :scale="group.scale" />
       <SystemPrimitives v-else-if="group.kind === 'system-primitive'" :group="group.group" />
       <template v-else-if="group.kind === 'color'">

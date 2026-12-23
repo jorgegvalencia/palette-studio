@@ -120,7 +120,7 @@ const users = computed(() => {
         <template v-else>Ningún token semántico lo usa en el tema {{ theme === 'light' ? 'claro' : 'oscuro' }}.</template>
       </p>
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable]">
+    <div class="relative min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable]">
       <p v-if="!specimens.length" class="text-muted-foreground text-sm">
         Ningún elemento cambia con estos tokens. Asígnalos a una semántica para verlos aquí.
       </p>
