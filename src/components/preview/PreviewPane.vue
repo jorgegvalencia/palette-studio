@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Columns2, Columns3 } from '@lucide/vue'
+import { Columns2, Columns3, Square } from '@lucide/vue'
 import { computed, ref, useTemplateRef, watch, type Component } from 'vue'
 import ChartsDemo from '@/components/showcase/ChartsDemo.vue'
 import SidebarDemo from '@/components/showcase/SidebarDemo.vue'
@@ -93,8 +93,15 @@ const hits = computed(
 // Sin ningún ejemplo afectado no se atenúa nada: se avisa.
 const isolating = computed(() => hits.value.size > 0)
 
+// En una columna se limita el ancho para que los controles no se estiren.
+const COLUMN_CLASSES = {
+  1: 'mx-auto max-w-md',
+  2: 'columns-[2_16rem]',
+  3: 'columns-[3_12rem]',
+} as const
+
 const setColumns = (value: unknown) => {
-  if (value === '2' || value === '3') columns.value = value === '2' ? 2 : 3
+  if (value === '1' || value === '2' || value === '3') columns.value = Number(value) as 1 | 2 | 3
 }
 
 /** En las primitivas, qué semánticas pasan el cambio a los ejemplos. */
@@ -119,6 +126,7 @@ const users = computed(() => {
           :model-value="String(columns)"
           @update:model-value="setColumns"
         >
+          <ToggleGroupItem value="1" aria-label="1 columna" title="1 columna"><Square /></ToggleGroupItem>
           <ToggleGroupItem value="2" aria-label="2 columnas" title="2 columnas"><Columns2 /></ToggleGroupItem>
           <ToggleGroupItem value="3" aria-label="3 columnas" title="3 columnas"><Columns3 /></ToggleGroupItem>
         </ToggleGroup>
@@ -139,7 +147,7 @@ const users = computed(() => {
         Ningún elemento cambia con estos tokens. Asígnalos a una semántica para verlos aquí.
       </p>
       <!-- Mosaico, porque las alturas son muy distintas. El ancho mínimo reduce columnas si no caben. -->
-      <div ref="list" class="gap-8" :class="columns === 3 ? 'columns-[3_12rem]' : 'columns-[2_16rem]'">
+      <div ref="list" class="gap-8" :class="COLUMN_CLASSES[columns]">
         <article
           v-for="specimen in specimens"
           :key="specimen.id"

@@ -16,7 +16,7 @@ export const useWorkspace = createGlobalState(() => {
   /** Token seleccionado en el editor (uno como mucho); la vista previa aísla lo que le afecta. */
   const selectedToken = ref<string | null>(null)
   /** Columnas de la vista previa; se recuerda entre visitas. */
-  const columns = useStorage<2 | 3>('palette-studio:columns', 2)
+  const columns = useStorage<1 | 2 | 3>('palette-studio:columns', 2)
   /** Cada combinación de sección y categoría recuerda su grupo. */
   const selected = reactive<Record<string, string>>({})
   const key = computed(() => `${section.value}:${category.value}`)
