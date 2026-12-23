@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Palette Studio, nuevo layout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 13px/1.4 system-ui, sans-serif; color: #222; background: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #222; border-color: #222; color: #fff; }
+  code { font: 11px ui-monospace, monospace; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sp { flex: 1; }
+  .muted { color: #777; font-size: 11px; }
+  header, nav { padding: 8px 14px; border-bottom: 1px solid #ccc; }
+  nav { background: #f6f6f6; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 150px 340px 1fr; }
+  main > * { min-height: 0; overflow: auto; padding: 12px; border-right: 1px solid #ccc; }
+  #groups button { display: block; width: 100%; text-align: left; margin-bottom: 4px; border-color: transparent; }
+  .token { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 6px; border: 1px solid transparent; border-radius: 6px; }
+  .token:hover, .token.on { border-color: #e8590c; background: #fff4ed; }
+  .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #999; }
+  .chip { display: inline-block; border: 1px dashed #aaa; border-radius: 4px; padding: 0 4px; margin: 2px 2px 0 0; font: 10px ui-monospace, monospace; color: #555; }
+  .pick { border: 1px solid #bbb; border-radius: 5px; padding: 2px 6px; font: 11px ui-monospace, monospace; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .spec { border: 1px solid #ccc; border-radius: 8px; padding: 10px; min-height: 92px; transition: opacity .15s; }
+  .spec h4 { font-size: 11px; color: #777; margin-bottom: 8px; font-weight: 600; }
+  .focus .spec:not(.hit) { opacity: .25; }
+  .spec.hit { outline: 2px solid #e8590c; }
+  .box { background: #e4e4e4; border-radius: 5px; padding: 5px 10px; display: inline-block; margin: 0 4px 4px 0; }
+  .line { height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 6px; }
+  .full { grid-column: 2 / -1; }
+  .note { border: 1px dashed #e8590c; border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 10px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-template-rows: auto 1fr 1fr; }
+    #groups { display: flex; gap: 4px; }
+    #groups button { width: auto; white-space: nowrap; }
+    #preview { order: 1; } #tokens { order: 2; }
+  }
+</style>
+</head>
+<body>
+<header class="row">
+  <strong>Palette Studio</strong>
+  <span style="width:16px"></span>
+  <span class="row" id="sections"></span>
+  <span class="sp"></span>
+  <button>HEX ▾</button><button>☀ / ☾ / Ambos</button><button>Restaurar</button><button>Exportar</button>
+</header>
+<nav class="row" id="categories"></nav>
+<main id="main"></main>
+
+<script>
+const SECTIONS = ['Primitivas', 'Semánticas y puente', 'Vista completa']
+const CATEGORIES = ['Color', 'Texto', 'Espacio', 'Forma']
+
+// [nombre, muestra, valor, variables puente, ejemplos afectados]
+const DATA = {
+  'Primitivas': {
+    Color: {
+      'grey': scale('grey', 0, ['Card', 'Formulario', 'Tabla', 'Sidebar']),
+      'blue': scale('blue', 220, ['Botones', 'Formulario', 'Gráficas', 'Sidebar']),
+      'red': scale('red', 0, ['Botones', 'Badges', 'Alerts']),
+      '+ Añadir color': [],
+    },
+    Texto: { 'Familias': list('--p-font-family-', ['inter', 'serif', 'mono'], ['Jerarquía', 'Formulario']), 'Tamaños': list('--p-font-size-', ['1', '2', '3', '4', '5'], ['Jerarquía', 'Tabla']), 'Pesos': list('--p-font-weight-', ['regular', 'medium', 'bold'], ['Jerarquía', 'Botones']), 'Interlineado': list('--p-line-height-', ['tight', 'normal'], ['Jerarquía']) },
+    Espacio: { 'Unidad base': list('--p-space-unit-', ['base'], ['Botones', 'Formulario', 'Tabla']), 'Escala': list('--p-space-', ['1', '2', '3', '4', '5'], ['Layouts']) },
+    Forma: { 'Radios': list('--p-radius-', ['sm', 'md', 'lg', 'xl'], ['Botones', 'Card', 'Formulario']), 'Sombras': list('--p-shadow-', ['1', '2', '3'], ['Card', 'Superposiciones']) },
+  },
+  'Semánticas y puente': {
+    Color: {
+      'Superficies': [sem('surface', 'white', ['--background'], ['Card', 'Tabla']), sem('surface-fg', 'grey-900', ['--foreground'], ['Card', 'Tabla']), sem('card', 'white', ['--card'], ['Card']), sem('muted', 'grey-100', ['--muted'], ['Tabla', 'Tabs'])],
+      'Acciones': [sem('primary', 'blue-600', ['--primary'], ['Botones', 'Formulario', 'Badges']), sem('primary-fg', 'white', ['--primary-foreground'], ['Botones', 'Badges']), sem('secondary', 'grey-100', ['--secondary'], ['Botones', 'Badges'])],
+      'Bordes y foco': [sem('border', 'grey-200', ['--border'], ['Card', 'Tabla']), sem('input', 'grey-300', ['--input'], ['Formulario']), sem('ring', 'blue-500', ['--ring'], ['Formulario'])],
+      'Estados': [sem('info', 'sky-700', ['--info'], ['Alerts', 'Badges']), sem('danger', 'red-700', ['--destructive'], ['Alerts', 'Botones', 'Formulario'])],
+      'Gráficas': [sem('chart-1', 'blue-500', ['--chart-1'], ['Gráficas'])],
+      'Sidebar': [sem('sidebar', 'grey-100', ['--sidebar'], ['Sidebar'])],
+    },
+    Texto: { 'Roles de texto': list('--brand-text-', ['caption', 'label', 'body', 'title', 'display'], ['Jerarquía', 'Formulario']), 'Pesos': list('--brand-weight-', ['regular', 'emphasis', 'strong'], ['Jerarquía', 'Botones']) },
+    Espacio: { 'Espacios con nombre': list('--brand-space-', ['inline', 'field', 'card', 'section'], ['Layouts']) },
+    Forma: { 'Radio': list('--brand-', ['radius'], ['Botones', 'Card', 'Formulario']), 'Sombras': list('--brand-shadow-', ['xs', 'sm', 'md'], ['Card', 'Superposiciones']) },
+  },
+}
+
+function sem(name, value, bridge, hits) { return ['--brand-' + name, '#bbb', value, bridge, hits] }
+function list(prefix, keys, hits) { return keys.map((k, i) => [prefix + k, null, k, [], i % 2 ? hits.slice(0, 2) : hits]) }
+function scale(name, hue, hits) {
+  return [100, 200, 300, 400, 500, 600, 700, 800, 900].map((s, i) =>
+    [`--p-${name}-${s}`, `hsl(${hue} ${name === 'grey' ? 0 : 60}% ${92 - i * 9}%)`, '#…', [], i % 2 ? hits.slice(0, 2) : hits])
+}
+
+const SPECIMENS = {
+  'Botones': '<span class="box">Principal</span><span class="box">Secundario</span><span class="box">Borrar</span>',
+  'Badges': '<span class="box">Nuevo</span><span class="box">Info</span>',
+  'Formulario': '<div class="line" style="width:40%"></div><div class="box" style="width:100%">Input</div><span class="box">☑ Opción</span>',
+  'Card': '<div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:80%"></div>',
+  'Alerts': '<div class="box" style="width:100%">ⓘ Información</div><div class="box" style="width:100%">⚠ Error</div>',
+  'Tabla': '<div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>',
+  'Tabs': '<span class="box">Uno</span> Dos · Tres',
+  'Superposiciones': '<span class="box">Diálogo</span><span class="box">Menú</span><span class="box">Popover</span>',
+  'Gráficas': '<div class="row" style="align-items:end;height:46px">' + [30, 46, 20, 38, 26].map((h) => `<span class="box" style="width:18px;height:${h}px;padding:0"></span>`).join('') + '</div>',
+  'Sidebar': '<div class="row"><span class="box" style="height:52px;width:56px">Menú</span><span class="sp"><div class="line"></div><div class="line"></div></span></div>',
+  'Jerarquía': '<div style="font-size:20px;font-weight:700">Display</div><div style="font-size:15px;font-weight:600">Título</div><div>Cuerpo de texto</div><div class="muted">Leyenda</div>',
+  'Layouts': '<div class="row"><span class="box">A</span><span class="box">B</span></div><span class="box" style="width:100%">Sección</span>',
+}
+
+const state = { section: 'Semánticas y puente', category: 'Color', group: 'Acciones', layer: 'Semánticas' }
+const $ = (s) => document.querySelector(s)
+const buttons = (items, current, key) => items.map((i) => `<button data-${key}="${i}" aria-pressed="${i === current}">${i}</button>`).join('')
+
+function render() {
+  const full = state.section === 'Vista completa'
+  $('#sections').innerHTML = buttons(SECTIONS, state.section, 'section')
+  $('nav').hidden = full
+  if (full) {
+    $('#main').innerHTML = `<div id="groups">${buttons(['Componentes', 'Estados', 'Dashboard', 'Ajustes', 'Sistema'], 'Componentes', 'none')}</div>
+      <div class="full" id="preview"><div class="note">El catálogo actual, sin editores, para juzgar la paleta en conjunto.</div>
+      <div class="grid">${Object.entries(SPECIMENS).map(([n, h]) => `<div class="spec"><h4>${n}</h4>${h}</div>`).join('')}</div></div>`
+    return
+  }
+  $('nav').innerHTML = buttons(CATEGORIES, state.category, 'category') + '<span class="sp"></span><span class="muted">Siempre visible</span>'
+  const groups = DATA[state.section][state.category]
+  if (!groups[state.group]) state.group = Object.keys(groups)[0]
+  const tokens = groups[state.group]
+  const semantic = state.section !== 'Primitivas'
+  const bridge = semantic && state.layer === 'Puente'
+  const rows = tokens.flatMap(([name, color, value, vars, hits]) => {
+    const list = bridge ? (vars.length ? vars : [name.replace('--brand-', '--')]) : [name]
+    return list.map((v) => `<div class="token" tabindex="0" data-hits="${hits.join(',')}">
+      <span class="sw" style="background:${color || '#eee'}"></span>
+      <span><code>${v}</code>${!bridge && vars.length ? '<br>' + vars.map((b) => `<span class="chip">${b}</span>`).join('') : ''}</span>
+      <span class="pick">${bridge ? name.replace('--brand-', '') + ' ▾' : value + (semantic ? ' ▾' : '')}</span></div>`)
+  }).join('')
+  const affected = [...new Set(tokens.flatMap((t) => t[4]))]
+  $('#main').innerHTML = `
+    <div id="groups">${buttons(Object.keys(groups), state.group, 'group')}</div>
+    <div id="tokens">
+      <div class="row" style="margin-bottom:8px"><strong>${state.group}</strong><span class="sp"></span>${semantic ? buttons(['Semánticas', 'Puente'], state.layer, 'layer') : ''}</div>
+      ${rows || '<p class="muted">Nombre + color base → genera 100–900.</p>'}
+    </div>
+    <div id="preview">
+      <div class="row" style="margin-bottom:8px"><strong>Afectados por «${state.group}»</strong><span class="sp"></span><span class="muted">Pasa por un token para aislar sus elementos</span></div>
+      ${!semantic && state.category === 'Color' && tokens.length ? `<div class="note">Usado por: <span class="chip">--brand-primary</span><span class="chip">--brand-ring</span><span class="chip">--brand-chart-1</span></div>` : ''}
+      <div class="grid">${affected.map((n) => `<div class="spec" data-spec="${n}"><h4>${n}</h4>${SPECIMENS[n]}</div>`).join('')}</div>
+    </div>`
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  for (const key of ['section', 'category', 'group', 'layer']) if (b.dataset[key]) state[key] = b.dataset[key]
+  render()
+})
+function highlight(token) {
+  const hits = token ? token.dataset.hits.split(',') : []
+  $('#preview')?.classList.toggle('focus', !!token)
+  document.querySelectorAll('[data-spec]').forEach((s) => s.classList.toggle('hit', hits.includes(s.dataset.spec)))
+}
+for (const type of ['mouseover', 'focusin']) document.addEventListener(type, (e) => highlight(e.target.closest('.token')))
+render()
+</script>
+</body>
+</html>
