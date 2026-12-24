@@ -1,3 +1,4 @@
+import { parseColor, type Hsl } from './color'
 import type { BuiltinScale, PrimitiveRef } from './primitives'
 
 export const THEMES = ['light', 'dark'] as const
@@ -74,7 +75,15 @@ const DEFINITIONS = {
 } satisfies Record<string, Pair>
 
 export type SemanticName = keyof typeof DEFINITIONS
-export type SemanticMapping = Record<SemanticName, PrimitiveRef>
+/** Un color escrito a mano en la semántica, sin pasar por las primitivas. */
+export type LiteralColor = `#${string}`
+export type SemanticValue = PrimitiveRef | LiteralColor
+export type SemanticMapping = Record<SemanticName, SemanticValue>
+
+export const isLiteralColor = (value: string): value is LiteralColor => /^#[0-9a-f]{6}$/i.test(value)
+
+export const resolveSemantic = (primitives: Record<PrimitiveRef, Hsl>, value: SemanticValue): Hsl =>
+  isLiteralColor(value) ? parseColor(value)! : primitives[value]!
 
 export const SEMANTIC_NAMES = Object.keys(DEFINITIONS) as SemanticName[]
 

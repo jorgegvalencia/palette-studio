@@ -53,6 +53,18 @@ describe('buildExportCss', () => {
     expect(partial).not.toContain('--color-teal-600')
   })
 
+  it('escribe los colores libres en el formato elegido, sin arrastrar primitivas', () => {
+    const custom = tokens()
+    custom.semantic.light.primary = '#ff0000'
+    expect(buildExportCss(custom, 'hsl', sheets)).toContain('--brand-primary: hsl(0 100% 50%);')
+    custom.semantic.dark.primary = '#00ff00'
+    const partial = buildExportCss(custom, 'hex', sheets, ['--brand-primary'])
+    expect(partial).toContain('--brand-primary: #ff0000;')
+    expect(partial).toContain('--brand-primary: #00ff00;')
+    expect(partial).toContain('--primary: var(--brand-primary);')
+    expect(partial).not.toContain('--p-blue-600')
+  })
+
   it('solo importa Inter si alguna fuente la usa', () => {
     expect(css).toContain('family=Inter')
     const other = tokens()

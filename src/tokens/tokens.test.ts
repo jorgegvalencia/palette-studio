@@ -4,7 +4,7 @@ import { buildCss } from './css'
 import { DEFAULT_BASES, defaultScales, resolvePrimitives, SCALE_NAMES, scaleNameError } from './primitives'
 import { generateScale, STEPS } from './scale'
 import { defaultSystem } from './system'
-import { defaultSemantic, SEMANTIC_NAMES, SEMANTIC_PAIRS, THEMES } from './semantic'
+import { defaultSemantic, resolveSemantic, SEMANTIC_NAMES, SEMANTIC_PAIRS, THEMES } from './semantic'
 
 const primitives = resolvePrimitives(defaultScales())
 const semantic = { light: defaultSemantic('light'), dark: defaultSemantic('dark') }
@@ -48,16 +48,16 @@ describe('paleta por defecto', () => {
   const cases = THEMES.flatMap((theme) => SEMANTIC_PAIRS.map(([bg, fg]) => ({ theme, bg, fg })))
 
   it.each(cases)('$theme: $bg con $fg cumple 4,5:1', ({ theme, bg, fg }) => {
-    const ratio = contrast(primitives[semantic[theme][bg]], primitives[semantic[theme][fg]])
+    const ratio = contrast(resolveSemantic(primitives, semantic[theme][bg]), resolveSemantic(primitives, semantic[theme][fg]))
     expect(ratio).toBeGreaterThanOrEqual(4.5)
   })
 })
 
 describe('degradado magic', () => {
   it.each(THEMES)('%s: el texto cumple 4,5:1 en ambos extremos', (theme) => {
-    const fg = primitives[semantic[theme]['magic-fg']]
+    const fg = resolveSemantic(primitives, semantic[theme]['magic-fg'])
     for (const end of ['magic-gradient-from', 'magic-gradient-to'] as const) {
-      expect(contrast(primitives[semantic[theme][end]], fg)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(resolveSemantic(primitives, semantic[theme][end]), fg)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

@@ -1,6 +1,6 @@
 /** Quién usa a quién entre las tres capas, para saber a qué afecta cada token. */
 import type { Bridge } from './bridge'
-import { SEMANTIC_NAMES, type SemanticMapping } from './semantic'
+import { isLiteralColor, SEMANTIC_NAMES, type SemanticMapping } from './semantic'
 import { SYSTEM_BRIDGE, SYSTEM_NAMES, SYSTEM_SEMANTIC, type SystemName } from './system'
 
 export interface TokenLinks {
@@ -13,7 +13,10 @@ export interface TokenLinks {
 /** Variable CSS → variables a las que apunta directamente. */
 export function tokenReferences({ semantic, bridge, system }: TokenLinks): Map<string, string[]> {
   return new Map([
-    ...SEMANTIC_NAMES.map((name) => [`--brand-${name}`, [`--p-${semantic[name]}`]] as const),
+    // Un color libre no depende de ninguna primitiva.
+    ...SEMANTIC_NAMES.map(
+      (name) => [`--brand-${name}`, isLiteralColor(semantic[name]) ? [] : [`--p-${semantic[name]}`]] as const,
+    ),
     ...SYSTEM_NAMES.map((name) => [`--brand-${name}`, [`--p-${SYSTEM_SEMANTIC[name].group}-${system[name]}`]] as const),
     ...Object.entries(bridge).map(([variable, name]) => [`--${variable}`, [`--brand-${name}`]] as const),
     ...Object.entries(SYSTEM_BRIDGE).map(

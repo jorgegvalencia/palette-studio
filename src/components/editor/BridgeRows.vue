@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTheme } from '@/composables/useTheme'
 import { useTokensStore } from '@/stores/tokens'
-import type { SemanticName } from '@/tokens/semantic'
+import { resolveSemantic, type SemanticName } from '@/tokens/semantic'
 import ColorSwatch from './ColorSwatch.vue'
 import SemanticCombobox from './SemanticCombobox.vue'
 import TokenRow from './TokenRow.vue'
@@ -10,7 +10,7 @@ defineProps<{ variables: string[], bare?: boolean }>()
 const store = useTokensStore()
 const { theme } = useTheme()
 
-const colorOf = (name: SemanticName) => store.primitives[store.semantic[theme.value][name]]!
+const colorOf = (name: SemanticName) => resolveSemantic(store.primitives, store.semantic[theme.value][name])
 </script>
 
 <template>

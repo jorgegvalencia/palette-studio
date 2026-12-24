@@ -5,7 +5,7 @@ import { formatColor, type ColorFormat, type Hsl } from '@/tokens/color'
 import { buildCss } from '@/tokens/css'
 import { DEFAULT_BASES, defaultScales, isBuiltinScale, resolvePrimitives, scaleNameError, type PrimitiveRef, type ScaleName } from '@/tokens/primitives'
 import type { Step } from '@/tokens/scale'
-import { defaultSemantic, SEMANTIC_NAMES, THEMES, type SemanticName, type Theme } from '@/tokens/semantic'
+import { defaultSemantic, SEMANTIC_NAMES, THEMES, type SemanticName, type SemanticValue, type Theme } from '@/tokens/semantic'
 import { presetTokens, type Preset } from '@/tokens/presets'
 import { defaultSystem, type NumericGroup, type Shadow, type SystemName } from '@/tokens/system'
 import { loadState, saveState } from './persistence'
@@ -121,7 +121,7 @@ export const useTokensStore = defineStore('tokens', () => {
     else scales[scale]!.overrides = {}
   }
 
-  function setSemantic(theme: Theme, name: SemanticName, target: PrimitiveRef) {
+  function setSemantic(theme: Theme, name: SemanticName, target: SemanticValue) {
     semantic[theme][name] = target
   }
 

@@ -43,6 +43,12 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 - **Mapa** dibuja, por categoría, qué primitiva usa cada semántica y qué semántica usa cada variable
   puente (`src/workspace/graph.ts`). Solo aparecen las primitivas en uso, en el tema que se esté viendo.
 
+## Color libre en las semánticas
+
+El selector de cada semántica de color permite, además de elegir una primitiva, escoger cualquier color. Se aplica al momento y se guarda como HEX en esa semántica y tema, sin depender de ninguna primitiva (al exportar se escribe el valor directamente).
+
+Desde el mismo selector se puede añadir a las primitivas con un nombre: se crea una escala con ese color como 500 y la semántica pasa a apuntar a `--p-{nombre}-500`.
+
 ## Presets de estilo
 
 El botón «Presets» ofrece nueve puntos de partida: Clásico, Minimalista, Neobrutalista, Suave, Editorial, Terminal, Suizo, Orgánico y Lujo oscuro. Cada uno se define en `src/tokens/presets.ts` como lo que cambia respecto a los valores por defecto (colores base, semánticas, radios, sombras y tipografía).

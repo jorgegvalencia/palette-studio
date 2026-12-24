@@ -93,29 +93,3 @@ function setChannel(key: keyof Hsl, event: Event) {
     </PopoverContent>
   </Popover>
 </template>
-
-<style scoped>
-.color-range {
-  appearance: none;
-  width: 100%;
-  height: 0.625rem;
-  border-radius: 9999px;
-  cursor: pointer;
-}
-.color-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 9999px;
-  background: #fff;
-  border: 1px solid #000;
-  box-shadow: 0 0 0 1px #fff;
-}
-.color-range::-moz-range-thumb {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 9999px;
-  background: #fff;
-  border: 1px solid #000;
-}
-</style>

@@ -1,21 +1,64 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTokensStore } from '@/stores/tokens'
-import { formatColor } from '@/tokens/color'
-import { type PrimitiveRef } from '@/tokens/primitives'
+import { formatColor, parseColor } from '@/tokens/color'
+import { scaleNameError, type PrimitiveRef } from '@/tokens/primitives'
 import { STEPS } from '@/tokens/scale'
+import { isLiteralColor, resolveSemantic, type LiteralColor, type SemanticValue } from '@/tokens/semantic'
+import ColorPicker from './ColorPicker.vue'
 
-defineProps<{ modelValue: PrimitiveRef, variable: string }>()
-const emit = defineEmits<{ 'update:modelValue': [value: PrimitiveRef] }>()
+const props = defineProps<{ modelValue: SemanticValue, variable: string }>()
+const emit = defineEmits<{ 'update:modelValue': [value: SemanticValue] }>()
 
 const store = useTokensStore()
 const open = ref(false)
 
 function select(value: PrimitiveRef) {
+  typed.value = false
   emit('update:modelValue', value)
   open.value = false
+}
+
+const id = useId()
+const literal = computed(() => isLiteralColor(props.modelValue))
+const hex = computed(() => formatColor(resolveSemantic(store.primitives, props.modelValue), 'hex') as LiteralColor)
+
+// Campo de texto del color libre; admite HEX o HSL.
+const draft = ref<string>(hex.value)
+const invalid = ref(false)
+// Hay algo escrito en el campo que todavía no se ha aplicado.
+const typed = ref(false)
+watch(hex, (next) => {
+  typed.value = false
+  draft.value = next
+  invalid.value = false
+})
+
+function commit() {
+  if (!typed.value) return
+  typed.value = false
+  const parsed = parseColor(draft.value)
+  invalid.value = !parsed
+  if (parsed) emit('update:modelValue', formatColor(parsed, 'hex') as LiteralColor)
+}
+
+const name = ref('')
+const nameError = computed(() => (name.value ? scaleNameError(name.value, store.scales) : null))
+watch(open, (isOpen) => {
+  // Al cerrar pulsando fuera, el campo desaparece sin llegar a perder el foco.
+  if (!isOpen) commit()
+  name.value = ''
+  draft.value = hex.value
+  invalid.value = false
+})
+
+/** Crea la escala con el color como 500 y apunta la semántica a ella. */
+function addToPrimitives() {
+  if (!name.value || !store.addScale(name.value, parseColor(props.modelValue)!)) return
+  select(`${name.value}-500`)
 }
 </script>
 
@@ -27,6 +70,7 @@ function select(value: PrimitiveRef) {
         size="xs"
         class="w-24 font-mono"
         :aria-label="`Referencia de ${variable}: ${modelValue}`"
+        :title="literal ? 'Color libre, fuera de las primitivas' : undefined"
       >
         <span class="truncate">{{ modelValue }}</span>
       </Button>
@@ -58,6 +102,43 @@ function select(value: PrimitiveRef) {
         >
           {{ value }}
         </Button>
+      </div>
+      <div class="w-0 min-w-full space-y-2 border-t pt-2">
+        <label :for="`${id}-color`" class="text-xs font-medium">Color libre</label>
+        <ColorPicker
+          :model-value="hex"
+          :label="variable"
+          @update:model-value="emit('update:modelValue', $event)"
+        />
+        <div class="flex gap-2">
+          <Input
+            :id="`${id}-color`"
+            v-model="draft"
+            class="h-8 font-mono text-xs"
+            spellcheck="false"
+            :aria-invalid="invalid"
+            @input="typed = true"
+            @keydown.enter="commit"
+            @blur="commit"
+          />
+        </div>
+        <p v-if="invalid" class="text-destructive text-xs">Escribe un color HEX o HSL válido.</p>
+        <form v-if="literal" class="space-y-1" novalidate @submit.prevent="addToPrimitives">
+          <label :for="`${id}-name`" class="text-muted-foreground text-xs">¿Añadirlo a las primitivas? Ponle nombre:</label>
+          <div class="flex gap-2">
+            <Input
+              :id="`${id}-name`"
+              v-model="name"
+              placeholder="teal"
+              class="h-8 font-mono text-xs"
+              autocomplete="off"
+              spellcheck="false"
+              :aria-invalid="Boolean(nameError)"
+            />
+            <Button type="submit" size="sm" :disabled="!name || Boolean(nameError)">Añadir</Button>
+          </div>
+          <p v-if="nameError" class="text-destructive text-xs">{{ nameError }}</p>
+        </form>
       </div>
     </PopoverContent>
   </Popover>

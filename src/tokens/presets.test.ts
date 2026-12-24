@@ -4,7 +4,7 @@ import { BRIDGE } from './bridge'
 import { contrast } from './color'
 import { PRESETS, presetTokens } from './presets'
 import { resolvePrimitives } from './primitives'
-import { SEMANTIC_PAIRS, THEMES } from './semantic'
+import { resolveSemantic, SEMANTIC_PAIRS, THEMES } from './semantic'
 
 const classic = presetTokens(PRESETS[0]!)
 
@@ -13,7 +13,7 @@ function ratios({ scales, semantic }: typeof classic) {
   return THEMES.flatMap((theme) =>
     SEMANTIC_PAIRS.map(([background, foreground]) => ({
       pair: `${theme} ${background}`,
-      ratio: contrast(primitives[semantic[theme][background]]!, primitives[semantic[theme][foreground]]!),
+      ratio: contrast(resolveSemantic(primitives, semantic[theme][background]), resolveSemantic(primitives, semantic[theme][foreground])),
     })),
   )
 }

@@ -24,6 +24,13 @@ describe('mapa de tokens', () => {
     }
   })
 
+  it('una semántica con color libre se queda sin flecha desde las primitivas', () => {
+    const semantic = { ...defaultSemantic('light'), primary: '#3b1d4a' as const }
+    const custom = tokenReferences({ semantic, bridge: BRIDGE, system: system.semantic })
+    const { edges } = buildGraph('color', custom, Object.keys(defaultScales()), system.primitives)
+    expect([...chainOf(edges, '--brand-primary')].sort()).toEqual(['--brand-primary', '--primary'])
+  })
+
   it('sigue la cadena en los dos sentidos sin saltar a las hermanas', () => {
     const chain = chainOf(graph('color').edges, '--brand-primary')
     expect([...chain].sort()).toEqual(['--brand-primary', '--p-blue-600', '--primary'])

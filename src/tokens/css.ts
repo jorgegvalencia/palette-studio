@@ -2,7 +2,7 @@ import { BRIDGE, type Bridge } from './bridge'
 import { formatColor, type ColorFormat, type Hsl } from './color'
 import type { PrimitiveRef } from './primitives'
 import { SYSTEM_BRIDGE, systemLines, type SystemTokens } from './system'
-import { SEMANTIC_NAMES, type SemanticMapping, type Theme } from './semantic'
+import { isLiteralColor, resolveSemantic, SEMANTIC_NAMES, type SemanticMapping, type Theme } from './semantic'
 
 export interface TokenSet {
   primitives: Record<PrimitiveRef, Hsl>
@@ -25,7 +25,11 @@ export function buildCss(
   )
   const { primitiveLines: systemPrimitives, semanticLines: systemSemantic } = systemLines(system)
   const semanticLines = (theme: Theme) =>
-    SEMANTIC_NAMES.map((name) => `--brand-${name}: var(--p-${semantic[theme][name]});`)
+    SEMANTIC_NAMES.map((name) => {
+      const value = semantic[theme][name]
+      const output = isLiteralColor(value) ? formatColor(resolveSemantic(primitives, value), format) : `var(--p-${value})`
+      return `--brand-${name}: ${output};`
+    })
   const bridgeLines = [
     ...Object.entries(bridge).map(([variable, name]) => `--${variable}: var(--brand-${name});`),
     ...Object.entries(SYSTEM_BRIDGE).map(([variable, value]) => `--${variable}: ${value};`),

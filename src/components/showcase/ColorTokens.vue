@@ -4,7 +4,7 @@ import { useTheme } from '@/composables/useTheme'
 import { useTokensStore } from '@/stores/tokens'
 import { contrast, formatColor } from '@/tokens/color'
 import { STEPS } from '@/tokens/scale'
-import { SEMANTIC_PAIRS } from '@/tokens/semantic'
+import { resolveSemantic, SEMANTIC_PAIRS } from '@/tokens/semantic'
 import ShowcaseSection from './ShowcaseSection.vue'
 
 const store = useTokensStore()
@@ -12,8 +12,8 @@ const { theme } = useTheme()
 
 const pairs = computed(() =>
   SEMANTIC_PAIRS.map(([bg, fg]) => {
-    const background = store.primitives[store.semantic[theme.value][bg]]
-    const foreground = store.primitives[store.semantic[theme.value][fg]]
+    const background = resolveSemantic(store.primitives, store.semantic[theme.value][bg])
+    const foreground = resolveSemantic(store.primitives, store.semantic[theme.value][fg])
     return { name: bg, background, foreground, ratio: Math.floor(contrast(background, foreground) * 10) / 10 }
   }),
 )

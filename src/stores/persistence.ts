@@ -2,7 +2,7 @@ import { BRIDGE, type Bridge } from '@/tokens/bridge'
 import type { ColorFormat, Hsl } from '@/tokens/color'
 import { defaultScales, resolvePrimitives, scaleNameError, type ScaleDefinition, type ScaleName } from '@/tokens/primitives'
 import { STEPS } from '@/tokens/scale'
-import { defaultSemantic, SEMANTIC_NAMES, THEMES, type SemanticMapping, type Theme } from '@/tokens/semantic'
+import { defaultSemantic, isLiteralColor, SEMANTIC_NAMES, THEMES, type SemanticMapping, type Theme } from '@/tokens/semantic'
 import {
   defaultSystem, LIMITS, optionsFor, SHADOW_FIELDS, SYSTEM_NAMES, SYSTEM_SEMANTIC,
   type NumericGroup, type Shadow, type SystemTokens,
@@ -109,7 +109,7 @@ export function restoreState(raw: string | null): PersistedState {
     if (!isObject(mapping)) continue
     for (const name of SEMANTIC_NAMES) {
       const target = mapping[name] ?? mapping[RENAMED[name] ?? '']
-      if (typeof target === 'string' && Object.hasOwn(refs, target)) {
+      if (typeof target === 'string' && (Object.hasOwn(refs, target) || isLiteralColor(target))) {
         state.semantic[theme][name] = target as SemanticMapping[typeof name]
       }
     }

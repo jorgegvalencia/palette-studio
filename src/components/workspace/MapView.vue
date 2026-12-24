@@ -7,6 +7,7 @@ import { useTheme } from '@/composables/useTheme'
 import { useWorkspace } from '@/composables/useWorkspace'
 import { useTokensStore } from '@/stores/tokens'
 import { formatColor } from '@/tokens/color'
+import { resolveSemantic, type SemanticName } from '@/tokens/semantic'
 import { buildGraph, chainOf, type GraphNode } from '@/workspace/graph'
 import { CATEGORIES, type Category } from '@/workspace/groups'
 
@@ -57,7 +58,10 @@ function colorOf(id: string): string {
     const color = store.primitives[id.slice(4) as keyof typeof store.primitives]
     return color ? formatColor(color) : 'transparent'
   }
-  return colorOf(references.value.get(id)![0]!)
+  const target = references.value.get(id)![0]
+  if (target) return colorOf(target)
+  // Sin referencia: una semántica con color libre.
+  return formatColor(resolveSemantic(store.primitives, store.semantic[theme.value][id.slice('--brand-'.length) as SemanticName]))
 }
 const swatch = (node: GraphNode) =>
   node.id === '--magic-gradient'

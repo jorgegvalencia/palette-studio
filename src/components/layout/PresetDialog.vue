@@ -7,7 +7,7 @@ import { useTokensStore } from '@/stores/tokens'
 import { formatColor } from '@/tokens/color'
 import { PRESETS, presetTokens, type Preset } from '@/tokens/presets'
 import { resolvePrimitives } from '@/tokens/primitives'
-import type { SemanticName } from '@/tokens/semantic'
+import { resolveSemantic, type SemanticName } from '@/tokens/semantic'
 import { FONT_STACKS, formatShadow } from '@/tokens/system'
 
 const store = useTokensStore()
@@ -24,7 +24,7 @@ const previews = computed(() =>
   PRESETS.map((preset) => {
     const { scales, semantic, system } = presetTokens(preset)
     const primitives = resolvePrimitives(scales)
-    const color = (name: SemanticName) => formatColor(primitives[semantic[theme.value][name]]!)
+    const color = (name: SemanticName) => formatColor(resolveSemantic(primitives, semantic[theme.value][name]))
     const radius = (system.primitives.radius as Record<string, number>)[system.semantic.radius]
     const shadow = (system.primitives.shadow as Record<string, Parameters<typeof formatShadow>[0]>)[system.semantic['shadow-md']]!
     const font = (name: 'font-heading' | 'font-body') => FONT_STACKS[system.semantic[name] as keyof typeof FONT_STACKS]

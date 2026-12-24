@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTheme } from '@/composables/useTheme'
 import { useTokensStore } from '@/stores/tokens'
-import { SEMANTIC_NAMES, type SemanticName } from '@/tokens/semantic'
+import { resolveSemantic, SEMANTIC_NAMES, type SemanticName } from '@/tokens/semantic'
 import BridgeChips from './BridgeChips.vue'
 import ColorSwatch from './ColorSwatch.vue'
 import ContrastBadge from './ContrastBadge.vue'
@@ -14,7 +14,7 @@ const store = useTokensStore()
 const { theme } = useTheme()
 
 const mapping = computed(() => store.semantic[theme.value])
-const colorOf = (name: SemanticName) => store.primitives[mapping.value[name]]!
+const colorOf = (name: SemanticName) => resolveSemantic(store.primitives, mapping.value[name])
 
 /** Para un `-fg`, el fondo sobre el que se pinta. */
 const backgroundOf = (name: SemanticName) => SEMANTIC_NAMES.find((candidate) => `${candidate}-fg` === name)
