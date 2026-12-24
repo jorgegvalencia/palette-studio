@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import ShowcaseSection from '../ShowcaseSection.vue'
+import ShowcaseVariant from '../ShowcaseVariant.vue'
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
 </script>
@@ -66,6 +67,29 @@ const sides = ['top', 'right', 'bottom', 'left'] as const
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    <!-- Las vistas fijas enseñan lo que solo aparece al interactuar. -->
+    <ShowcaseVariant label="Vista fija">
+      <div class="grid items-start gap-4 sm:grid-cols-2">
+        <div class="bg-popover text-popover-foreground ring-foreground/10 space-y-3 rounded-xl p-4 shadow-lg ring-1">
+          <p class="font-heading text-lg font-semibold">Editar perfil</p>
+          <p class="text-muted-foreground text-sm">Los cambios se guardan al confirmar.</p>
+          <Input model-value="Ada Lovelace" aria-label="Nombre (vista fija)" />
+          <div class="flex justify-end gap-2">
+            <Button size="sm" variant="outline">Cancelar</Button>
+            <Button size="sm">Guardar</Button>
+          </div>
+        </div>
+        <div class="bg-popover text-popover-foreground ring-foreground/10 space-y-3 rounded-xl p-4 shadow-lg ring-1">
+          <span class="bg-destructive/10 text-destructive flex size-10 items-center justify-center rounded-md"><Trash2 class="size-5" /></span>
+          <p class="font-heading text-lg font-semibold">¿Eliminar el proyecto?</p>
+          <p class="text-muted-foreground text-sm">No se puede deshacer.</p>
+          <div class="flex justify-end gap-2">
+            <Button size="sm" variant="outline">Cancelar</Button>
+            <Button size="sm" variant="danger">Eliminar</Button>
+          </div>
+        </div>
+      </div>
+    </ShowcaseVariant>
   </ShowcaseSection>
 
   <ShowcaseSection title="Tooltip" group="Superposiciones">
@@ -77,6 +101,9 @@ const sides = ['top', 'right', 'bottom', 'left'] as const
         </Tooltip>
       </div>
     </TooltipProvider>
+    <ShowcaseVariant label="Vista fija">
+      <div class="bg-foreground text-background w-fit rounded-md px-3 py-1.5 text-xs">Texto de ayuda</div>
+    </ShowcaseVariant>
   </ShowcaseSection>
 
   <ShowcaseSection title="Dropdown menu" group="Superposiciones">
@@ -90,6 +117,15 @@ const sides = ['top', 'right', 'bottom', 'left'] as const
         <DropdownMenuItem variant="destructive"><LogOut /> Cerrar sesión</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <ShowcaseVariant label="Vista fija">
+      <div class="bg-popover text-popover-foreground ring-foreground/10 w-48 rounded-md p-1 text-sm shadow-md ring-1">
+        <p class="px-2 py-1.5 font-medium">Mi cuenta</p>
+        <div class="bg-border -mx-1 my-1 h-px" />
+        <p class="bg-accent text-accent-foreground flex items-center gap-2 rounded-sm px-2 py-1.5"><User class="size-4" /> Perfil</p>
+        <p class="flex items-center gap-2 px-2 py-1.5"><Settings class="size-4" /> Ajustes</p>
+        <p class="text-destructive flex items-center gap-2 px-2 py-1.5"><LogOut class="size-4" /> Cerrar sesión</p>
+      </div>
+    </ShowcaseVariant>
   </ShowcaseSection>
 
   <ShowcaseSection title="Popover" group="Superposiciones">
@@ -100,5 +136,11 @@ const sides = ['top', 'right', 'bottom', 'left'] as const
         <p class="text-muted-foreground text-sm">Texto secundario dentro de un popover.</p>
       </PopoverContent>
     </Popover>
+    <ShowcaseVariant label="Vista fija">
+      <div class="bg-popover text-popover-foreground ring-foreground/10 w-72 rounded-md p-4 text-sm shadow-md ring-1">
+        <p class="font-medium">Dimensiones</p>
+        <p class="text-muted-foreground">Texto secundario dentro de un popover.</p>
+      </div>
+    </ShowcaseVariant>
   </ShowcaseSection>
 </template>

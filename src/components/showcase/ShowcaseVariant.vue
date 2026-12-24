@@ -4,7 +4,7 @@ defineProps<{ label: string }>()
 
 <template>
   <div class="space-y-2">
-    <p class="text-muted-foreground text-xs font-medium">{{ label }}</p>
+    <p data-heading class="text-muted-foreground text-xs font-medium">{{ label }}</p>
     <slot />
   </div>
 </template>

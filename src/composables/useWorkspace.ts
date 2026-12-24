@@ -3,39 +3,45 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useTheme } from '@/composables/useTheme'
 import { useTokensStore } from '@/stores/tokens'
 import { tokenReferences } from '@/tokens/dependencies'
-import { groupsFor, groupTokens, type Category, type Section } from '@/workspace/groups'
+import { groupsFor, type Category, type Layer, type Section } from '@/workspace/groups'
 
-/** Dónde está el usuario: sección, categoría, grupo y token seleccionado. */
+/** Dónde está el usuario: sección, capa, categoría, grupos abiertos y token seleccionado. */
 export const useWorkspace = createGlobalState(() => {
   const store = useTokensStore()
   const { theme } = useTheme()
 
-  const section = ref<Section>('usage')
+  const section = ref<Section>('tokens')
+  const layer = ref<Layer>('semantic')
   const category = ref<Category>('color')
-  const layer = ref<'semantic' | 'bridge'>('semantic')
-  /** Token seleccionado en el editor (uno como mucho); la vista previa aísla lo que le afecta. */
+  /** Pestaña del catálogo. */
+  const tab = ref('components')
+  /** Token seleccionado en el editor (uno como mucho). */
   const selectedToken = ref<string | null>(null)
-  /** Columnas de la vista previa; se recuerda entre visitas. */
-  const columns = useStorage<1 | 2 | 3>('palette-studio:columns', 2)
-  /** Cada combinación de sección y categoría recuerda su grupo. */
-  const selected = reactive<Record<string, string>>({})
-  const key = computed(() => `${section.value}:${category.value}`)
+  /** Resaltar en el catálogo lo que usa el token seleccionado. Opcional; se recuerda entre visitas. */
+  const highlight = useStorage('palette-studio:highlight', false)
+  const onlyAffected = ref(false)
 
-  const groups = computed(() => groupsFor(section.value, category.value, store.scaleNames))
-  const group = computed(() => groups.value.find((item) => item.id === selected[key.value]) ?? groups.value[0])
-  const select = (id: string) => {
-    selected[key.value] = id
-  }
+  const groups = computed(() => groupsFor(layer.value, category.value, store.scaleNames))
+
+  /** Cada combinación de capa y categoría recuerda qué grupos tiene abiertos. */
+  const opened = reactive<Record<string, string[]>>({})
+  const key = computed(() => `${layer.value}:${category.value}`)
+  const open = computed({
+    // Las escalas son largas, así que en primitivas se abre solo la primera.
+    get: () => opened[key.value]
+      ?? groups.value.slice(0, layer.value === 'primitives' ? 1 : undefined).map((group) => group.id),
+    set: (value: string[]) => {
+      opened[key.value] = value
+    },
+  })
 
   const references = computed(() =>
     tokenReferences({ semantic: store.semantic[theme.value], bridge: store.bridge, system: store.system.semantic }),
   )
-  const tokens = computed(() => (group.value ? groupTokens(group.value, layer.value, store.system.primitives) : []))
 
-  // Por id: el objeto del grupo se recrea al editar y la selección debe conservarse.
-  watch([section, category, layer, () => group.value?.id], () => {
+  watch([section, category, layer], () => {
     selectedToken.value = null
   })
 
-  return { section, category, layer, selectedToken, columns, groups, group, select, references, tokens }
+  return { section, layer, category, tab, selectedToken, highlight, onlyAffected, groups, open, references }
 })

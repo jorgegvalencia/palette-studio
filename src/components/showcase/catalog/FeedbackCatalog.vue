@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { toastStates } from '@/lib/stateVariants'
 import ShowcaseSection from '../ShowcaseSection.vue'
 import ShowcaseVariant from '../ShowcaseVariant.vue'
 
@@ -51,6 +52,27 @@ const usage = [
         >
           <component :is="state.icon" /> {{ state.id }}
         </Button>
+      </div>
+    </ShowcaseVariant>
+    <ShowcaseVariant label="Vista fija">
+      <div class="max-w-sm space-y-2">
+        <div class="bg-popover text-popover-foreground border-border flex items-center gap-2 rounded-2xl border p-4 text-sm shadow-lg">
+          <CircleCheck class="size-4 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="font-medium">Cambios guardados</p>
+            <p class="text-muted-foreground text-xs">Hace un momento</p>
+          </div>
+          <Button size="xs">Deshacer</Button>
+        </div>
+        <div
+          v-for="state in states"
+          :key="state.id"
+          class="flex items-center gap-2 rounded-2xl border p-4 text-sm shadow-lg"
+          :class="toastStates[state.type]"
+        >
+          <component :is="state.icon" class="size-4 shrink-0" />
+          <p class="min-w-0 flex-1 font-medium">{{ state.title }}</p>
+        </div>
       </div>
     </ShowcaseVariant>
   </ShowcaseSection>

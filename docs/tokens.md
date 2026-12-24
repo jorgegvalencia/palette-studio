@@ -32,18 +32,16 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 
 ## Organización de la pantalla
 
-- Cinco secciones: **Primitivas**, **Semánticas y puente**, **Todas**, **Mapa** y **Vista completa**
-  (el catálogo entero).
-- **Todas** reúne en una página las variables semánticas y puente de todas las categorías, editables.
+- Dos secciones: **Tokens** y **Mapa**.
+- **Tokens**: a la izquierda, un panel con las tres capas (primitivas, semánticas y puente) por categoría,
+  en grupos plegables; a la derecha, el catálogo completo de componentes con su índice (un desplegable
+  si no cabe).
+- **Resaltar** es opcional y viene apagado. Marca en la pestaña visible lo que usa el color seleccionado
+  (`src/preview/probe.ts`) siguiendo las referencias (`src/tokens/dependencies.ts`), permite saltar entre
+  componentes y ocultar el resto. Lo que solo se ve en hover o foco no se detecta.
+- Los componentes que hay que abrir (diálogos, menús, desplegables, toasts…) tienen además una **vista fija**.
 - **Mapa** dibuja, por categoría, qué primitiva usa cada semántica y qué semántica usa cada variable
   puente (`src/workspace/graph.ts`). Solo aparecen las primitivas en uso, en el tema que se esté viendo.
-- En las dos primeras: categorías arriba, grupos a la izquierda, editor y elementos afectados lado a lado.
-- A qué afecta cada token se calcula siguiendo las referencias (`src/tokens/dependencies.ts`). Lo único
-  declarado a mano son las variables de cada ejemplo (`src/preview/specimens.ts`): al añadir un ejemplo
-  o usar una variable nueva en él, hay que anotarla ahí.
-- Con un token de color seleccionado se marcan además los elementos concretos que lo usan
-  (`src/preview/probe.ts`): se sustituyen sus variables un instante y se compara qué estilos cambian.
-  No ve los estados hover o foco ni los pseudoelementos.
 
 ## Exportación
 

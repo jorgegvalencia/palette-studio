@@ -22,7 +22,7 @@ export function buildGraph(
   scales: string[],
   primitives: SystemPrimitives,
 ): Graph {
-  const usage = groupsFor('usage', category, scales)
+  const usage = groupsFor('semantic', category, scales)
   const semantic = usage.flatMap((group) => groupTokens(group, 'semantic', primitives))
   const bridge = usage.flatMap((group) => groupTokens(group, 'bridge', primitives))
   if (category === 'color') bridge.push('--magic-gradient')

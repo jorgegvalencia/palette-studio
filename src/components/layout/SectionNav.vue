@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useEventListener, useMutationObserver } from '@vueuse/core'
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 
 /** Índice de las secciones (`data-section`) del contenedor, marcando la que se está viendo. */
-const props = defineProps<{ container: HTMLElement | null }>()
+const props = defineProps<{ container: HTMLElement | null, compact?: boolean }>()
 
 /** Distancia desde el borde superior a partir de la cual una sección se da por actual. */
 const OFFSET = 96
@@ -35,7 +36,7 @@ function update() {
 }
 
 function collect() {
-  const found = [...(props.container?.querySelectorAll<HTMLElement>('[data-section]') ?? [])]
+  const found = [...(props.container?.querySelectorAll<HTMLElement>('[data-section]:not([data-unaffected])') ?? [])]
   // Solo se reasigna si cambia: el propio índice vive dentro del contenedor observado.
   if (found.length !== sections.value.length || found.some((el, i) => el !== sections.value[i])) {
     sections.value = found
@@ -56,7 +57,7 @@ watch(active, () => {
 }, { flush: 'post' })
 
 const container = computed(() => props.container)
-useMutationObserver(container, collect, { childList: true, subtree: true })
+useMutationObserver(container, collect, { childList: true, subtree: true, attributeFilter: ['data-unaffected'] })
 // El contenido ya puede estar pintado cuando llega el contenedor: no habrá mutación que avise.
 watch(container, collect, { immediate: true, flush: 'post' })
 useEventListener(container, 'scroll', update, { passive: true })
@@ -70,10 +71,26 @@ function goTo(section: HTMLElement) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   section.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
 }
+
+function goToIndex(value: unknown) {
+  const section = sections.value[Number(value)]
+  if (section) goTo(section)
+}
 </script>
 
 <template>
-  <nav v-if="sections.length > 1" ref="nav" data-section-nav aria-label="Secciones" class="max-h-[calc(100dvh-12rem)] overflow-y-auto">
+  <NativeSelect
+    v-if="compact && sections.length > 1"
+    size="sm"
+    aria-label="Ir a la sección"
+    :model-value="String(active ? sections.indexOf(active) : 0)"
+    @update:model-value="goToIndex"
+  >
+    <NativeSelectOption v-for="(section, index) in sections" :key="section.dataset.section" :value="String(index)">
+      {{ section.dataset.section }}
+    </NativeSelectOption>
+  </NativeSelect>
+  <nav v-else-if="!compact && sections.length > 1" ref="nav" data-section-nav aria-label="Secciones" class="max-h-[calc(100dvh-12rem)] overflow-y-auto">
     <p class="text-muted-foreground pb-2 text-xs font-semibold uppercase">En esta página</p>
     <ul class="border-l">
       <li v-for="(section, index) in sections" :key="section.dataset.section">

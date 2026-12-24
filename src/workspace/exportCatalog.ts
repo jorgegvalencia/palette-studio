@@ -16,7 +16,7 @@ export function exportCatalog(scales: string[], primitives: SystemPrimitives): E
     if (id === 'color')
       primitiveItems.push({ id: 'primitive:white-black', label: 'white y black', variables: ['--p-white', '--p-black'] })
 
-    const groups = groupsFor('usage', id, scales).map((group) => ({
+    const groups = groupsFor('semantic', id, scales).map((group) => ({
       id: `${id}:${group.id}`,
       title: group.title,
       items: groupTokens(group, 'semantic', primitives).map((name) => ({ id: name, label: name, variables: [name] })),

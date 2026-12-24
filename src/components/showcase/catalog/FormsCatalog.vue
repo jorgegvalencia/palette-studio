@@ -154,6 +154,14 @@ const format = (date?: DateValue) =>
         </SelectContent>
       </Select>
     </div>
+    <ShowcaseVariant label="Vista fija">
+      <div class="bg-popover text-popover-foreground ring-foreground/10 w-48 rounded-md p-1 text-sm shadow-md ring-1">
+        <p class="text-muted-foreground px-2 py-1.5 text-xs">Visibilidad</p>
+        <p class="bg-accent text-accent-foreground flex items-center justify-between rounded-sm px-2 py-1.5">Privado <Check class="size-4" /></p>
+        <p class="px-2 py-1.5">Público</p>
+        <p class="px-2 py-1.5 opacity-50">Equipo</p>
+      </div>
+    </ShowcaseVariant>
   </ShowcaseSection>
 
   <ShowcaseSection title="Checkbox" group="Formularios">
@@ -184,6 +192,13 @@ const format = (date?: DateValue) =>
         </ComboboxGroup>
       </ComboboxList>
     </Combobox>
+    <ShowcaseVariant label="Vista fija">
+      <div class="bg-popover text-popover-foreground ring-foreground/10 w-56 rounded-md p-1 text-sm shadow-md ring-1">
+        <p class="text-muted-foreground flex items-center gap-2 border-b px-2 py-1.5"><Search class="size-4" /> Buscar framework...</p>
+        <p class="bg-accent text-accent-foreground mt-1 flex items-center justify-between rounded-sm px-2 py-1.5">Vue <Check class="size-4" /></p>
+        <p v-for="item in frameworks.slice(1)" :key="item" class="px-2 py-1.5">{{ item }}</p>
+      </div>
+    </ShowcaseVariant>
   </ShowcaseSection>
 
   <ShowcaseSection title="Calendar" group="Formularios">
@@ -222,6 +237,11 @@ const format = (date?: DateValue) =>
             <RangeCalendar v-model="period" locale="es-ES" :week-starts-on="1" />
           </PopoverContent>
         </Popover>
+      </ShowcaseVariant>
+      <ShowcaseVariant label="Vista fija">
+        <div class="bg-popover text-popover-foreground ring-foreground/10 w-fit rounded-md shadow-md ring-1">
+          <RangeCalendar :default-value="{ start: now, end: now.add({ days: 4 }) }" locale="es-ES" :week-starts-on="1" />
+        </div>
       </ShowcaseVariant>
     </div>
   </ShowcaseSection>

@@ -1,4 +1,4 @@
-/** Cómo se reparten los tokens entre secciones, categorías y grupos. */
+/** Cómo se reparten los tokens entre capas, categorías y grupos. */
 import { BRIDGE } from '@/tokens/bridge'
 import { STEPS } from '@/tokens/scale'
 import { SEMANTIC_NAMES, STATES, type SemanticName } from '@/tokens/semantic'
@@ -7,13 +7,17 @@ import {
 } from '@/tokens/system'
 
 export const SECTIONS = [
-  { id: 'primitives', label: 'Primitivas' },
-  { id: 'usage', label: 'Semánticas y puente' },
-  { id: 'all', label: 'Todas' },
+  { id: 'tokens', label: 'Tokens' },
   { id: 'map', label: 'Mapa' },
-  { id: 'full', label: 'Vista completa' },
 ] as const
 export type Section = (typeof SECTIONS)[number]['id']
+
+export const LAYERS = [
+  { id: 'primitives', label: 'Primitivas' },
+  { id: 'semantic', label: 'Semánticas' },
+  { id: 'bridge', label: 'Puente' },
+] as const
+export type Layer = (typeof LAYERS)[number]['id']
 
 export const CATEGORIES = [
   { id: 'color', label: 'Color' },
@@ -63,10 +67,9 @@ const systemVariables = (names: SystemName[]) =>
     )
     .map(([variable]) => variable)
 
-export function groupsFor(section: Section, category: Category, scales: string[]): Group[] {
-  if (section !== 'primitives' && section !== 'usage') return []
-
-  if (section === 'primitives') {
+/** Semánticas y puente comparten grupos; las primitivas tienen los suyos. */
+export function groupsFor(layer: Layer, category: Category, scales: string[]): Group[] {
+  if (layer === 'primitives') {
     if (category === 'color') return scales.map((scale) => ({ id: scale, title: scale, kind: 'scale', scale }))
     return PRIMITIVE_GROUPS[category].map(([group, title]) => ({ id: group, title, kind: 'system-primitive', group }))
   }
@@ -86,7 +89,7 @@ export function groupsFor(section: Section, category: Category, scales: string[]
   })
 }
 
-/** Variables CSS de los tokens que se editan en un grupo, según la capa a la vista. */
+/** Variables CSS de los tokens que se editan en un grupo, según la capa. */
 export function groupTokens(group: Group, layer: 'semantic' | 'bridge', primitives: SystemPrimitives): string[] {
   if (group.kind === 'scale') return STEPS.map((step) => `--p-${group.scale}-${step}`)
   if (group.kind === 'system-primitive') {

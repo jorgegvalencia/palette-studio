@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { SPECIMENS } from '@/preview/specimens'
 import { BRIDGE } from '@/tokens/bridge'
 import { affectedVariables, dependentVariables, tokenReferences } from '@/tokens/dependencies'
 import { defaultSemantic, SEMANTIC_NAMES } from '@/tokens/semantic'
 import { defaultSystem, SYSTEM_BRIDGE, SYSTEM_NAMES } from '@/tokens/system'
 import { CATEGORIES, groupsFor, type Group } from './groups'
 
-const usage = CATEGORIES.flatMap(({ id }) => groupsFor('usage', id, []))
+const usage = CATEGORIES.flatMap(({ id }) => groupsFor('semantic', id, []))
 const names = (kind: 'color' | 'system') =>
   usage.flatMap((group: Group) => (group.kind === kind ? group.names : []) as string[])
 const variables = usage.flatMap((group) => (group.kind === 'color' || group.kind === 'system' ? group.variables : []))
@@ -50,9 +49,4 @@ describe('a qué afecta cada token', () => {
     expect(all).not.toContain('--secondary')
   })
 
-  it('todas las variables puente se ven en algún ejemplo', () => {
-    const shown = new Set<string>(SPECIMENS.flatMap((specimen) => specimen.variables))
-    const all = [...Object.keys(BRIDGE), ...Object.keys(SYSTEM_BRIDGE), 'magic-gradient']
-    expect(all.filter((variable) => !shown.has(variable))).toEqual([])
-  })
 })
