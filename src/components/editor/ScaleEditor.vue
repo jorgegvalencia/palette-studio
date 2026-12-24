@@ -27,6 +27,10 @@ const resettable = (step: Step) =>
 <template>
   <div class="space-y-1">
     <p class="text-muted-foreground pb-2 text-xs">El tono 500 es la base: al cambiarlo se regeneran los demás.</p>
+    <p v-if="!isBuiltinScale(scale)" class="text-muted-foreground pb-2 text-xs">
+      Al exportar genera clases de Tailwind: <code>bg-{{ scale }}-500</code>, <code>text-{{ scale }}-500</code>,
+      <code>border-{{ scale }}-500</code>… (tonos 100 a 900).
+    </p>
     <div v-for="step in STEPS" :key="step" :data-token="`--p-${scale}-${step}`" class="token-row">
       <TokenRow
         :variable="`--p-${scale}-${step}`"

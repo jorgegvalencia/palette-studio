@@ -2,6 +2,7 @@
 import { BRIDGE } from './bridge'
 import type { ColorFormat } from './color'
 import { buildCss, type TokenSet } from './css'
+import { isBuiltinScale } from './primitives'
 import { includedVariables } from './selection'
 import { FONT_STACKS, SYSTEM_BRIDGE } from './system'
 
@@ -38,6 +39,18 @@ function pruneTheme(theme: string, all: ReadonlySet<string>, has: (variable: str
     .split('\n')
     .filter((line) => [...line.matchAll(/var\((--[\w-]+)/g)].every(([, name]) => !all.has(name!) || has(name!)))
     .join('\n')
+}
+
+/**
+ * Clases de Tailwind (`bg-teal-500`, `text-teal-500`…) para los colores añadidos por el usuario.
+ * Las escalas de serie no se declaran: pisarían las de Tailwind con el mismo nombre.
+ */
+function customColorTheme(tokens: TokenSet, has: (variable: string) => boolean) {
+  const lines = Object.keys(tokens.primitives)
+    .filter((ref) => ref !== 'white' && ref !== 'black' && !isBuiltinScale(ref.replace(/-\d+$/, '')))
+    .filter((ref) => has(`--p-${ref}`))
+    .map((ref) => `  --color-${ref}: var(--p-${ref});`)
+  return lines.length ? `/* Colores personalizados */\n@theme inline {\n${lines.join('\n')}\n}` : ''
 }
 
 export interface AppStylesheets {
@@ -79,6 +92,7 @@ export function buildExportCss(
     '@custom-variant dark (&:is(.dark *));',
     buildCss(tokens, format, included),
     pruneTheme(extractBlock(sheets.app, '@theme inline'), bridgeVariables, has),
+    customColorTheme(tokens, has),
     '.dark {\n  color-scheme: dark;\n}',
     baseLayer(has),
     sheets.variants.trim(),

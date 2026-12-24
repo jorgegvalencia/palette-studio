@@ -53,6 +53,8 @@ El CSS exportado sustituye la hoja principal de un proyecto creado con `shadcn-v
 - El `@theme inline` se lee de `src/style.css` y las variantes de `src/shadcn-variants.css`, en
   `src/tokens/export.ts`. Las variantes van incluidas porque `init` no las añade.
 - El proyecto necesita `tailwindcss` y `tw-animate-css`, que `init` ya instala.
+- Los colores añadidos por el usuario se declaran también como `--color-{nombre}-{tono}`, así que tienen
+  clases de Tailwind (`bg-teal-500`). Las escalas de serie no, para no pisar las de Tailwind.
 - No incluye las variantes de estado de `src/lib/stateVariants.ts`.
 
 ## Fuera de la primera versión

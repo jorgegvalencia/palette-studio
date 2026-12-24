@@ -41,6 +41,18 @@ describe('buildExportCss', () => {
     expect(buildExportCss(tokens(), format, sheets)).toMatch(expected)
   })
 
+  it('genera clases de Tailwind solo para los colores añadidos', () => {
+    expect(css).not.toContain('--color-blue-600')
+    const custom = tokens()
+    custom.primitives = resolvePrimitives({ ...defaultScales(), teal: { base: { h: 175, s: 70, l: 40 }, overrides: {} } })
+    const output = buildExportCss(custom, 'hsl', sheets)
+    expect(output).toContain('--color-teal-500: var(--p-teal-500);')
+    expect(output).not.toContain('--color-blue-600')
+    const partial = buildExportCss(custom, 'hsl', sheets, ['--p-teal-500'])
+    expect(partial).toContain('--color-teal-500')
+    expect(partial).not.toContain('--color-teal-600')
+  })
+
   it('solo importa Inter si alguna fuente la usa', () => {
     expect(css).toContain('family=Inter')
     const other = tokens()
