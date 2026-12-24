@@ -67,13 +67,18 @@ export const SPECIMENS = [
     id: 'alerts',
     title: 'Avisos',
     variables: words(`card card-foreground destructive muted-foreground border radius text-sm font-weight-medium
-      spacing`),
+      spacing info-subtle info-subtle-foreground success-subtle
+      success-subtle-foreground warning-subtle warning-subtle-foreground destructive-subtle
+      destructive-subtle-foreground`),
   },
   {
     id: 'feedback',
     title: 'Progreso, carga y toast',
     variables: words(`primary primary-foreground muted popover popover-foreground muted-foreground
-      border radius elevation-lg text-sm text-xs font-weight-medium spacing`),
+      border radius elevation-lg text-sm text-xs font-weight-medium spacing info success warning destructive
+      info-subtle info-subtle-foreground success-subtle
+      success-subtle-foreground warning-subtle warning-subtle-foreground destructive-subtle
+      destructive-subtle-foreground`),
   },
   {
     id: 'table',

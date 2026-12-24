@@ -8,16 +8,21 @@ import ShowcaseSection from './ShowcaseSection.vue'
 
 // Cada estado lleva icono y texto para no depender solo del color.
 const states = [
-  { id: 'info', title: 'Información', text: 'Hay una nueva versión disponible.', icon: Info, toast: '!bg-info-subtle !text-info-subtle-foreground !border-info' },
-  { id: 'success', title: 'Todo correcto', text: 'Los cambios se han publicado.', icon: CircleCheck, toast: '!bg-success-subtle !text-success-subtle-foreground !border-success' },
-  { id: 'warning', title: 'Atención', text: 'Tu plan caduca en tres días.', icon: TriangleAlert, toast: '!bg-warning-subtle !text-warning-subtle-foreground !border-warning' },
-  { id: 'danger', title: 'Error', text: 'No se ha podido procesar el pago.', icon: OctagonX, toast: '!bg-destructive-subtle !text-destructive-subtle-foreground !border-destructive' },
-  { id: 'magic', title: 'Sugerencia automática', text: 'He preparado un borrador para ti.', icon: Sparkles, toast: '!bg-magic-subtle !text-magic-subtle-foreground !border-magic' },
+  { id: 'info', title: 'Información', text: 'Hay una nueva versión disponible.', icon: Info, type: 'info' },
+  { id: 'success', title: 'Todo correcto', text: 'Los cambios se han publicado.', icon: CircleCheck, type: 'success' },
+  { id: 'warning', title: 'Atención', text: 'Tu plan caduca en tres días.', icon: TriangleAlert, type: 'warning' },
+  { id: 'danger', title: 'Error', text: 'No se ha podido procesar el pago.', icon: OctagonX, type: 'error' },
+  { id: 'magic', title: 'Sugerencia automática', text: 'He preparado un borrador para ti.', icon: Sparkles, type: null },
 ] as const
 
 function notify(state: (typeof states)[number]) {
-  // Sonner pinta la descripción en gris; aquí tiene que heredar el color del estado.
-  toast(state.title, { description: state.text, class: `${state.toast} [&_[data-description]]:!text-current` })
+  const options = { description: state.text }
+  if (state.type) return toast[state.type](state.title, options)
+  // Sonner no tiene un tipo magic, así que las clases van en el propio toast.
+  toast(state.title, {
+    ...options,
+    class: '!bg-magic-subtle !text-magic-subtle-foreground !border-magic [&_[data-description]]:!text-current',
+  })
 }
 </script>
 

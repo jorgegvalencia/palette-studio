@@ -12,6 +12,7 @@ import {
 import { reactiveOmit } from '@vueuse/core'
 import { cn } from 'cn'
 import { Toaster as Sonner } from 'vue-sonner'
+import { toastStates } from '@/lib/stateVariants'
 
 const props = defineProps<ToasterProps>()
 const delegatedProps = reactiveOmit(props, 'class', 'toastOptions')
@@ -34,6 +35,7 @@ const delegatedProps = reactiveOmit(props, 'class', 'toastOptions')
     :toast-options="props.toastOptions ?? {
       classes: {
         toast: 'rounded-2xl',
+        ...toastStates,
       },
     }"
     v-bind="delegatedProps"

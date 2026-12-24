@@ -7,15 +7,19 @@ import {
   ProgressIndicator,
   ProgressRoot,
 } from 'reka-ui'
+import { progressStates } from '@/lib/stateVariants'
 
 const props = withDefaults(
-  defineProps<ProgressRootProps & { class?: HTMLAttributes['class'] }>(),
+  defineProps<ProgressRootProps & {
+    class?: HTMLAttributes['class']
+    variant?: keyof typeof progressStates
+  }>(),
   {
     modelValue: 0,
   },
 )
 
-const delegatedProps = reactiveOmit(props, 'class')
+const delegatedProps = reactiveOmit(props, 'class', 'variant')
 </script>
 
 <template>
@@ -31,7 +35,8 @@ const delegatedProps = reactiveOmit(props, 'class')
   >
     <ProgressIndicator
       data-slot="progress-indicator"
-      class="bg-primary size-full flex-1 transition-all"
+      class="size-full flex-1 transition-all"
+      :class="props.variant ? progressStates[props.variant] : 'bg-primary'"
       :style="`transform: translateX(-${100 - (props.modelValue ?? 0)}%);`"
     />
   </ProgressRoot>

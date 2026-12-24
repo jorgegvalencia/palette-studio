@@ -34,3 +34,22 @@ export const alertStates = Object.fromEntries(
     `${classes} border-transparent *:data-[slot=alert-description]:text-current`,
   ]),
 ) as typeof badgeStates
+
+/**
+ * Clases de los toasts por tipo (`toast.success`, `toast.error`…).
+ * Llevan `!` para ganar al estilo propio de Sonner, que además pinta la descripción en gris.
+ */
+export const toastStates = {
+  info: '!bg-info-subtle !text-info-subtle-foreground !border-info [&_[data-description]]:!text-current',
+  success: '!bg-success-subtle !text-success-subtle-foreground !border-success [&_[data-description]]:!text-current',
+  warning: '!bg-warning-subtle !text-warning-subtle-foreground !border-warning [&_[data-description]]:!text-current',
+  error: '!bg-destructive-subtle !text-destructive-subtle-foreground !border-destructive [&_[data-description]]:!text-current',
+}
+
+/** Color de la barra de Progress; la pista se queda en `muted`. */
+export const progressStates = {
+  info: 'bg-info',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-destructive',
+}
