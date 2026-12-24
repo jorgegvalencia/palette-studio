@@ -6,6 +6,7 @@ import { buildCss } from '@/tokens/css'
 import { DEFAULT_BASES, defaultScales, isBuiltinScale, resolvePrimitives, scaleNameError, type PrimitiveRef, type ScaleName } from '@/tokens/primitives'
 import type { Step } from '@/tokens/scale'
 import { defaultSemantic, SEMANTIC_NAMES, THEMES, type SemanticName, type Theme } from '@/tokens/semantic'
+import { presetTokens, type Preset } from '@/tokens/presets'
 import { defaultSystem, type NumericGroup, type Shadow, type SystemName } from '@/tokens/system'
 import { loadState, saveState } from './persistence'
 
@@ -144,6 +145,15 @@ export const useTokensStore = defineStore('tokens', () => {
     Object.assign(system, defaultSystem())
   }
 
+  /** Sustituye toda la paleta por la del estilo; los colores añadidos se conservan. */
+  function applyPreset(preset: Preset) {
+    const tokens = presetTokens(preset)
+    Object.assign(scales, tokens.scales)
+    Object.assign(semantic, tokens.semantic)
+    Object.assign(bridge, BRIDGE)
+    Object.assign(system, tokens.system)
+  }
+
   watch(
     [scales, semantic, bridge, system, format],
     () => saveState({ scales, semantic, bridge, system, format: format.value }),
@@ -156,6 +166,6 @@ export const useTokensStore = defineStore('tokens', () => {
     systemValue, shadowValue, isNumberModified, isShadowModified, isSystemModified,
     setNumber, resetNumber, setShadow, resetShadow, setSystem, resetSystem,
     isPrimitiveModified, isSemanticModified, isBridgeModified,
-    setBase, setStep, resetStep, resetScale, setSemantic, resetSemantic, setBridge, resetBridge, reset,
+    setBase, setStep, resetStep, resetScale, setSemantic, resetSemantic, setBridge, resetBridge, reset, applyPreset,
   }
 })

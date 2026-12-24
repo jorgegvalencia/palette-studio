@@ -2,11 +2,10 @@
 import { BRIDGE } from './bridge'
 import type { ColorFormat } from './color'
 import { buildCss, type TokenSet } from './css'
+import { googleFontsImport } from './fonts'
 import { isBuiltinScale } from './primitives'
 import { includedVariables } from './selection'
-import { FONT_STACKS, SYSTEM_BRIDGE } from './system'
-
-const INTER_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');"
+import { SYSTEM_BRIDGE } from './system'
 
 /** Extrae de una hoja de estilos el bloque de primer nivel que empieza por `header`. */
 export function extractBlock(css: string, header: string): string {
@@ -75,16 +74,14 @@ export function buildExportCss(
   const bridgeVariables = new Set(
     [...Object.keys(tokens.bridge ?? BRIDGE), ...Object.keys(SYSTEM_BRIDGE), 'magic-gradient'].map((name) => `--${name}`),
   )
-  const usesInter = (['font-body', 'font-heading'] as const).some(
-    (name) =>
-      has(`--brand-${name}`) &&
-      FONT_STACKS[tokens.system.semantic[name] as keyof typeof FONT_STACKS] === FONT_STACKS.inter,
-  )
+  const fonts = (['font-body', 'font-heading'] as const)
+    .filter((name) => has(`--brand-${name}`))
+    .map((name) => tokens.system.semantic[name])
   const imports = [
-    ...(usesInter ? [INTER_IMPORT] : []),
+    googleFontsImport(fonts),
     '@import "tailwindcss";',
     '@import "tw-animate-css";',
-  ]
+  ].filter(Boolean)
 
   return `${[
     '/* Generado con Palette Studio. */',

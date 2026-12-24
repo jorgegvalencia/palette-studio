@@ -1,4 +1,7 @@
 /** Tokens que no son de color: tipografía, espaciado, radios y sombras. */
+import { FONT_STACKS } from './fonts'
+
+export { FONT_STACKS }
 
 export interface Shadow {
   /** Sombra amplia y suave: simula la luz directa. */
@@ -9,13 +12,6 @@ export interface Shadow {
   y2: number
   blur2: number
   alpha2: number
-}
-
-export const FONT_STACKS = {
-  inter: "'Inter', ui-sans-serif, system-ui, sans-serif",
-  system: 'ui-sans-serif, system-ui, sans-serif',
-  serif: "ui-serif, Georgia, 'Times New Roman', serif",
-  mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 }
 
 const shadow = (y1: number, blur1: number, alpha1: number, y2: number, blur2: number, alpha2: number): Shadow =>

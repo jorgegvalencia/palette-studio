@@ -43,6 +43,14 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 - **Mapa** dibuja, por categoría, qué primitiva usa cada semántica y qué semántica usa cada variable
   puente (`src/workspace/graph.ts`). Solo aparecen las primitivas en uso, en el tema que se esté viendo.
 
+## Presets de estilo
+
+El botón «Presets» ofrece nueve puntos de partida: Clásico, Minimalista, Neobrutalista, Suave, Editorial, Terminal, Suizo, Orgánico y Lujo oscuro. Cada uno se define en `src/tokens/presets.ts` como lo que cambia respecto a los valores por defecto (colores base, semánticas, radios, sombras y tipografía).
+
+Las familias están en `src/tokens/fonts.ts`; las de Google Fonts se cargan en `src/style.css` y la exportación solo importa las que usan el texto o los titulares.
+
+Aplicar uno sustituye las tres capas, incluido el puente; los colores añadidos se conservan. El punto de referencia de «modificado» y de restablecer sigue siendo Clásico.
+
 ## Exportación
 
 Se puede exportar solo una parte, marcando tokens primitivos y semánticos por categoría. Lo necesario se

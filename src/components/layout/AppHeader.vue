@@ -2,6 +2,7 @@
 import { Moon, Sun } from '@lucide/vue'
 import { ref } from 'vue'
 import ExportDialog from '@/components/layout/ExportDialog.vue'
+import PresetDialog from '@/components/layout/PresetDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -67,6 +68,7 @@ function reset() {
         <ToggleGroupItem value="hex">HEX</ToggleGroupItem>
         <ToggleGroupItem value="hsl">HSL</ToggleGroupItem>
       </ToggleGroup>
+      <PresetDialog />
       <Dialog v-model:open="confirmingReset">
         <DialogTrigger as-child>
           <Button variant="outline" size="sm">Restaurar</Button>
