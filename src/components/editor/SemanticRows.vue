@@ -9,7 +9,7 @@ import ContrastBadge from './ContrastBadge.vue'
 import RefPicker from './RefPicker.vue'
 import TokenRow from './TokenRow.vue'
 
-defineProps<{ names: SemanticName[] }>()
+defineProps<{ names: SemanticName[], bare?: boolean }>()
 const store = useTokensStore()
 const { theme } = useTheme()
 
@@ -23,7 +23,7 @@ const bridgeOf = (name: SemanticName) => Object.keys(store.bridge).filter((varia
 
 <template>
   <div class="space-y-2">
-    <p class="text-muted-foreground text-xs">
+    <p v-if="!bare" class="text-muted-foreground text-xs">
       Editando el tema <strong>{{ theme === 'light' ? 'claro' : 'oscuro' }}</strong>. Cámbialo desde la barra superior.
     </p>
     <div v-for="name in names" :key="name" :data-token="`--brand-${name}`" class="token-row space-y-1">

@@ -3,10 +3,12 @@ import 'vue-sonner/style.css'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import PreviewPane from '@/components/preview/PreviewPane.vue'
 import { Toaster } from '@/components/ui/sonner'
+import AllView from '@/components/workspace/AllView.vue'
 import CategoryNav from '@/components/workspace/CategoryNav.vue'
 import EditorColumn from '@/components/workspace/EditorColumn.vue'
 import FullView from '@/components/workspace/FullView.vue'
 import GroupList from '@/components/workspace/GroupList.vue'
+import MapView from '@/components/workspace/MapView.vue'
 import { useTokenStyle } from '@/composables/useTokenStyle'
 import { useWorkspace } from '@/composables/useWorkspace'
 
@@ -18,6 +20,8 @@ const { section } = useWorkspace()
   <div class="flex h-dvh flex-col overflow-hidden">
     <AppHeader />
     <FullView v-if="section === 'full'" />
+    <AllView v-else-if="section === 'all'" />
+    <MapView v-else-if="section === 'map'" />
     <template v-else>
       <CategoryNav />
       <!-- En pantallas estrechas se apilan, con los ejemplos antes que el editor. -->

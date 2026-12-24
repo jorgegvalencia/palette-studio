@@ -9,6 +9,8 @@ import {
 export const SECTIONS = [
   { id: 'primitives', label: 'Primitivas' },
   { id: 'usage', label: 'Semánticas y puente' },
+  { id: 'all', label: 'Todas' },
+  { id: 'map', label: 'Mapa' },
   { id: 'full', label: 'Vista completa' },
 ] as const
 export type Section = (typeof SECTIONS)[number]['id']
@@ -62,7 +64,7 @@ const systemVariables = (names: SystemName[]) =>
     .map(([variable]) => variable)
 
 export function groupsFor(section: Section, category: Category, scales: string[]): Group[] {
-  if (section === 'full') return []
+  if (section !== 'primitives' && section !== 'usage') return []
 
   if (section === 'primitives') {
     if (category === 'color') return scales.map((scale) => ({ id: scale, title: scale, kind: 'scale', scale }))

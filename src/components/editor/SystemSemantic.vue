@@ -5,7 +5,7 @@ import { optionsFor, SYSTEM_BRIDGE, SYSTEM_SEMANTIC, type SystemName } from '@/t
 import BridgeChips from './BridgeChips.vue'
 import TokenRow from './TokenRow.vue'
 
-defineProps<{ names: SystemName[] }>()
+defineProps<{ names: SystemName[], bare?: boolean }>()
 const store = useTokensStore()
 
 const options = (name: SystemName) => optionsFor(SYSTEM_SEMANTIC[name].group, store.system.primitives)
@@ -15,7 +15,7 @@ const bridgeOf = (name: SystemName) =>
 
 <template>
   <div class="space-y-2">
-    <p class="text-muted-foreground text-xs">A qué primitiva apunta cada uso. Igual en ambos temas.</p>
+    <p v-if="!bare" class="text-muted-foreground text-xs">A qué primitiva apunta cada uso. Igual en ambos temas.</p>
     <div v-for="name in names" :key="name" :data-token="`--brand-${name}`" class="token-row space-y-1">
       <TokenRow
         :variable="`--brand-${name}`"

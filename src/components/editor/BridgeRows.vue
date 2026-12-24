@@ -6,7 +6,7 @@ import ColorSwatch from './ColorSwatch.vue'
 import SemanticCombobox from './SemanticCombobox.vue'
 import TokenRow from './TokenRow.vue'
 
-defineProps<{ variables: string[] }>()
+defineProps<{ variables: string[], bare?: boolean }>()
 const store = useTokensStore()
 const { theme } = useTheme()
 
@@ -15,7 +15,7 @@ const colorOf = (name: SemanticName) => store.primitives[store.semantic[theme.va
 
 <template>
   <div class="space-y-2">
-    <p class="text-muted-foreground text-xs">Qué token semántico usa cada variable de shadcn-vue. Igual en ambos temas.</p>
+    <p v-if="!bare" class="text-muted-foreground text-xs">Qué token semántico usa cada variable de shadcn-vue. Igual en ambos temas.</p>
     <p v-if="!variables.length" class="text-muted-foreground text-xs">
       Este grupo no tiene variables puente: <code>--magic-gradient</code> se construye directamente con sus dos semánticas.
     </p>

@@ -32,7 +32,11 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 
 ## Organización de la pantalla
 
-- Tres secciones: **Primitivas**, **Semánticas y puente** y **Vista completa** (el catálogo entero).
+- Cinco secciones: **Primitivas**, **Semánticas y puente**, **Todas**, **Mapa** y **Vista completa**
+  (el catálogo entero).
+- **Todas** reúne en una página las variables semánticas y puente de todas las categorías, editables.
+- **Mapa** dibuja, por categoría, qué primitiva usa cada semántica y qué semántica usa cada variable
+  puente (`src/workspace/graph.ts`). Solo aparecen las primitivas en uso, en el tema que se esté viendo.
 - En las dos primeras: categorías arriba, grupos a la izquierda, editor y elementos afectados lado a lado.
 - A qué afecta cada token se calcula siguiendo las referencias (`src/tokens/dependencies.ts`). Lo único
   declarado a mano son las variables de cada ejemplo (`src/preview/specimens.ts`): al añadir un ejemplo

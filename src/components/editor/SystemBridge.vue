@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { SYSTEM_BRIDGE } from '@/tokens/system'
 
-defineProps<{ variables: string[] }>()
+defineProps<{ variables: string[], bare?: boolean }>()
 </script>
 
 <template>
   <div class="space-y-2">
-    <p class="text-muted-foreground text-xs">
+    <p v-if="!bare" class="text-muted-foreground text-xs">
       Variables que leen Tailwind y shadcn-vue. Son fijas: cambia su valor desde Semánticas.
     </p>
     <dl class="space-y-1 text-xs">
