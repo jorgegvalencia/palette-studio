@@ -43,6 +43,10 @@ Criterios acordados para la app. La paleta sigue las guidelines de Refactoring U
 - **Mapa** dibuja, por categoría, qué primitiva usa cada semántica y qué semántica usa cada variable
   puente (`src/workspace/graph.ts`). Solo aparecen las primitivas en uso, en el tema que se esté viendo.
 
+## Buscador de variables
+
+El campo de la parte superior del panel busca en las tres capas y todas las categorías. Muestra las variables que contienen todas las palabras escritas; si no hay ninguna, hace una búsqueda aproximada. Al elegir un resultado (o pulsar Intro para el primero) el panel va a su capa, categoría y grupo, y la deja seleccionada.
+
 ## Color libre en las semánticas
 
 El selector de cada semántica de color permite, además de elegir una primitiva, escoger cualquier color. Se aplica al momento y se guarda como HEX en esa semántica y tema, sin depender de ninguna primitiva (al exportar se escribe el valor directamente).

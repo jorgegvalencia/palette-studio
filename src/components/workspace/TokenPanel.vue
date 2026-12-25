@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutationObserver } from '@vueuse/core'
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import AddColorDialog from '@/components/editor/AddColorDialog.vue'
 import BridgeRows from '@/components/editor/BridgeRows.vue'
 import ScaleEditor from '@/components/editor/ScaleEditor.vue'
@@ -8,7 +8,9 @@ import SemanticRows from '@/components/editor/SemanticRows.vue'
 import SystemBridge from '@/components/editor/SystemBridge.vue'
 import SystemPrimitives from '@/components/editor/SystemPrimitives.vue'
 import SystemSemantic from '@/components/editor/SystemSemantic.vue'
+import TokenSearchResults from '@/components/workspace/TokenSearchResults.vue'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTheme } from '@/composables/useTheme'
 import { useWorkspace } from '@/composables/useWorkspace'
@@ -17,6 +19,7 @@ import { formatColor } from '@/tokens/color'
 import { directUsers } from '@/tokens/dependencies'
 import { STEPS } from '@/tokens/scale'
 import { CATEGORIES, LAYERS, type Category, type Layer } from '@/workspace/groups'
+import { searchTokens, tokenIndex, type TokenEntry } from '@/workspace/search'
 
 const store = useTokensStore()
 const { theme } = useTheme()
@@ -59,6 +62,30 @@ const users = computed(() =>
 
 const modified = (scale: string) => STEPS.some((step) => store.isPrimitiveModified(`${scale}-${step}`))
 
+const query = ref('')
+const searching = computed(() => query.value.trim() !== '')
+const index = computed(() => tokenIndex(store.scaleNames, store.system.primitives))
+const results = computed(() => searchTokens(index.value, query.value))
+
+/** Lleva el panel hasta la variable y la deja seleccionada. */
+async function goTo(entry: TokenEntry) {
+  query.value = ''
+  layer.value = entry.layer
+  category.value = entry.category
+  // Cambiar de capa o categoría limpia la selección: se pone después.
+  await nextTick()
+  open.value = [...new Set([...open.value, entry.group])]
+  selectedToken.value = entry.token
+  // Espera a que termine de desplegarse el grupo antes de colocar el scroll.
+  setTimeout(() => {
+    editor.value?.querySelector(`[data-token="${entry.token}"]`)?.scrollIntoView({ block: 'center' })
+  }, 250)
+}
+
+function goToFirst() {
+  if (results.value[0]) goTo(results.value[0])
+}
+
 const setLayer = (value: unknown) => {
   if (value) layer.value = value as Layer
 }
@@ -80,6 +107,18 @@ const showScale = (scale: string) => {
     @keydown.space="pickWithKey"
   >
     <div class="shrink-0 space-y-2 border-b px-4 py-3">
+      <Input
+        v-model="query"
+        type="search"
+        aria-label="Buscar variable"
+        placeholder="Buscar variable…"
+        class="h-8 font-mono text-xs"
+        autocomplete="off"
+        spellcheck="false"
+        @keydown.enter="goToFirst"
+        @keydown.esc="query = ''"
+      />
+      <template v-if="!searching">
       <ToggleGroup
         type="single"
         variant="outline"
@@ -116,10 +155,15 @@ const showScale = (scale: string) => {
         <template v-if="users.length">Usado por <code>{{ users.join(', ') }}</code></template>
         <template v-else>Ningún token semántico lo usa en el tema {{ theme === 'light' ? 'claro' : 'oscuro' }}.</template>
       </p>
+      </template>
+    </div>
+
+    <div v-if="searching" class="min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-gutter:stable]">
+      <TokenSearchResults :results="results" @select="goTo" />
     </div>
 
     <!-- La clave devuelve el scroll arriba al cambiar de capa o categoría. -->
-    <div :key="`${layer}:${category}`" class="relative min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-gutter:stable]">
+    <div v-else :key="`${layer}:${category}`" class="relative min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-gutter:stable]">
       <Accordion v-model="open" type="multiple">
         <AccordionItem v-for="group in groups" :key="group.id" :value="group.id">
           <AccordionTrigger>
