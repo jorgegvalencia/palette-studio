@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import 'vue-sonner/style.css'
+import { defineAsyncComponent } from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import { Toaster } from '@/components/ui/sonner'
 import CatalogView from '@/components/workspace/CatalogView.vue'
-import MapView from '@/components/workspace/MapView.vue'
 import TokenPanel from '@/components/workspace/TokenPanel.vue'
 import { useTokenStyle } from '@/composables/useTokenStyle'
 import { useWorkspace } from '@/composables/useWorkspace'
+
+// El mapa solo se descarga al abrirlo.
+const MapView = defineAsyncComponent(() => import('@/components/workspace/MapView.vue'))
 
 useTokenStyle()
 const { section } = useWorkspace()
